@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Moodboard-Video</title>
+<meta name="claude:search" content="Ein Video-Editor für schnelle Moodboard-Clips im TikTok-Hochformat. Man wählt auf der Startseite den Videostil, fügt links eigene Fotos hinzu, sortiert sie und sieht rechts sofort die Vorschau. Hintergrundfarbe und Tempo sind einstellbar, das fertige Video wird als MP4 gespeichert. Knallgelb und Pink, auch bekannt als Foto-Slideshow- oder Video-Maker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light;--pink:#ff4d97;--yellow:#fcf003;--ink:#19070f;--line:#19070f2e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--pink);color:var(--ink);font:500 17px/1.5 Gabarito,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+a{color:inherit;text-underline-offset:3px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 24px;border:0;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;text-decoration:none}
+.btn:hover{background:#43182b}
+.btn:disabled{background:#19070f1f;color:#19070fa6;cursor:default}
+.quiet{min-height:44px;padding:6px 12px;border:0;background:none;text-decoration:underline;text-underline-offset:3px}
+canvas{display:block;max-width:100%}
+
+/* Startseite */
+#home{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:center;gap:clamp(24px,6vw,96px);max-width:1120px;margin:auto;padding:32px max(5vw,16px)}
+#home h1{font-size:clamp(36px,6vw,52px)}
+#home p{max-width:34ch;margin:18px 0}
+.card{display:block;border-radius:24px;overflow:hidden;background:var(--ink);color:#fff;text-decoration:none;width:min(380px,44vw,calc((100vh - 150px)*.5625));min-width:220px;transition:transform .18s}
+.card:hover{transform:rotate(-1.5deg) scale(1.015)}
+.card canvas{width:100%;height:auto;aspect-ratio:9/16}
+.card span{display:block;padding:14px 18px 16px;line-height:1.3}
+.card b{display:block;font-weight:800;font-size:20px}
+
+/* Editor */
+#editor{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,42%)}
+.work{background:#fff;padding:20px clamp(16px,3vw,44px) 40px}
+.work h1{font-size:32px;margin:14px 0 18px}
+.back{display:inline-flex;align-items:center;min-height:44px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:132px;padding:18px;border-radius:18px;background:var(--yellow);text-align:center;cursor:pointer}
+.drop b{font-size:21px;font-weight:800}
+.drop:hover,.drop.over{background:#ffe100}
+.drop:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-height:44px;margin-top:14px}
+#list{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;user-select:none;-webkit-user-select:none}
+#list li{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#eee;cursor:grab}
+#list li.drag{opacity:.45;outline:3px solid var(--pink)}
+#list canvas{width:100%;height:100%;object-fit:cover;pointer-events:none}
+#list button{position:absolute;top:0;width:44px;height:44px;padding:6px;border:0;background:none}
+#list button i{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#fff;pointer-events:none}
+#list .grip{left:0;touch-action:none;cursor:grab}
+#list .del{right:0}
+#list svg{width:18px;height:18px;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;fill:none}
+fieldset{border:0;border-top:1px solid var(--line);margin:24px 0 0;padding:18px 0 0}
+fieldset>label,legend{font-weight:800}
+legend{float:left;padding:0;width:100%;margin-bottom:8px}
+#colors{clear:both;display:flex;flex-wrap:wrap;gap:10px}
+#colors button,#color{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);padding:0}
+#colors button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+.own{display:flex;align-items:center;gap:8px;font-weight:500}
+#color{overflow:hidden;background:none;cursor:pointer}
+#color::-webkit-color-swatch-wrapper{padding:0}#color::-webkit-color-swatch{border:0}
+#speed{display:block;width:100%;height:44px;margin:0;accent-color:var(--pink)}
+.ends{display:flex;justify-content:space-between;font-size:15px}
+.stage{position:sticky;top:0;align-self:start;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px 16px}
+#preview{height:auto;width:min(100%,360px,calc((100vh - 220px)*.5625));aspect-ratio:9/16;border-radius:18px;cursor:pointer}
+.stage p{margin:0;text-align:center;max-width:36ch;line-height:1.35}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#play{background:#fff;color:var(--ink)}
+progress{width:min(100%,300px);height:10px;accent-color:var(--ink)}
+footer{background:var(--ink);color:#fff;text-align:center;padding:10px 16px}
+footer a{display:inline-flex;align-items:center;min-height:44px;font-weight:800}
+footer a:focus-visible{outline-color:#fff}
+@media(max-width:640px){
+ #home{grid-template-columns:minmax(0,1fr);gap:20px;justify-items:center;text-align:center}
+ #home p{margin-inline:auto}
+ .card{width:min(290px,76vw);order:-1}
+ #editor{grid-template-columns:minmax(0,1fr)}
+ .stage{position:static;height:auto;padding:28px 16px 40px}
+ #preview{width:min(270px,76vw)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="home">
+  <div>
+    <h1>Dein Moodboard als Video</h1>
+    <p>Such dir den Stil aus, füg deine Fotos ein und speichere das fertige Video für TikTok.</p>
+    <a class="btn" href="#editor">Mit meinen Fotos erstellen</a>
+    <p>Vorbild ist <a href="https://www.tiktok.com/@sw4geverywhere/video/7721353598491315478" target="_blank" rel="noopener">dieses TikTok-Video</a>. Die Vorschau zeigt gezeichnete Beispielbilder.</p>
+  </div>
+  <a class="card" href="#editor" aria-label="Stil Moodboard öffnen">
+    <canvas id="demo" width="540" height="960"></canvas>
+    <span><b>Moodboard</b>Schnelle Schnitte, farbiger Hintergrund</span>
+  </a>
+</main>
+
+<main id="editor" hidden>
+  <section class="work">
+    <a class="back" href="#start">Zurück zur Auswahl</a>
+    <h1>Deine Fotos</h1>
+    <label class="drop" id="drop"><b>Fotos hinzufügen</b><span>Auswählen oder hierher ziehen</span>
+      <input type="file" id="file" accept="image/*" multiple></label>
+    <div class="row"><span id="status" role="status">Noch keine Fotos. Im Beispielvideo sind es 10.</span>
+      <span><button class="quiet" id="undo" hidden>Rückgängig</button><button class="quiet" id="clear" hidden>Alle entfernen</button></span></div>
+    <ul id="list"></ul>
+    <fieldset><legend>Hintergrund</legend>
+      <div id="colors"></div>
+      <label class="own" style="margin-top:12px"><input type="color" id="color" value="#fcf003">Eigene Farbe</label>
+    </fieldset>
+    <fieldset><label for="speed">Tempo: <output id="speedOut"></output></label>
+      <input type="range" id="speed" min="4" max="30" value="10">
+      <div class="ends"><span>Schnell</span><span>Langsam</span></div>
+      <button class="quiet" id="reset" style="margin-left:-12px">Wie im Beispielvideo</button>
+    </fieldset>
+    <p style="max-width:60ch">Deine Fotos bleiben auf diesem Gerät und werden nicht hochgeladen. Das Video hat keinen Ton, den Sound wählst du beim Posten in TikTok.</p>
+  </section>
+  <section class="stage" aria-label="Vorschau">
+    <canvas id="preview" width="720" height="1280" role="img" aria-label="Vorschau deines Videos"></canvas>
+    <p id="info"></p>
+    <progress id="bar" max="1" value="0" hidden></progress>
+    <div class="actions"><button class="btn" id="play">Pause</button><button class="btn" id="save" disabled>Video speichern</button></div>
+    <p id="msg" role="status"></p>
+  </section>
+</main>
+
+<footer>Erstellt von <a href="https://www.instagram.com/jien.wng/" target="_blank" rel="noopener">@jien.wng</a> auf Instagram</footer>
+
+<script src="lib/mp4-muxer.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const FPS = 30, W = 1080, H = 1920, TARGET = 10 * FPS;
+const YELLOW = '#fcf003', COLORS = [[YELLOW,'Gelb'],['#ff4d97','Pink'],['#ff5a1f','Orange'],['#7cc6ff','Hellblau'],['#c9a7ff','Flieder'],['#ffffff','Weiß'],['#111111','Schwarz']];
+
+/* ---------- Zeitplan: ganze Durchläufe, zusammen etwa 10 Sekunden ---------- */
+const timing = (n, hold) => { const loops = Math.max(1, Math.round(TARGET / (n * hold))); return {loops, frames: loops * n * hold}; };
+const indexAt = (frame, n, hold) => Math.floor(frame / hold) % n;
+
+/* ---------- Ein Bild des Videos zeichnen ---------- */
+function paint(cv, img, color) {
+  const c = cv.getContext('2d'), w = cv.width, h = cv.height;
+  c.fillStyle = color; c.fillRect(0, 0, w, h);
+  if (!img) return;
+  const s = Math.min(w * .79 / img.width, h * .6 / img.height), iw = img.width * s, ih = img.height * s;
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
+}
+
+/* ---------- Gezeichnete Beispielbilder ---------- */
+const dots = (n, w, h, f) => Array.from({length: n}, (_, i) => f((i * 73.7) % w, (i * 41.3 + (i % 7) * 19) % h, i)).join('');
+const CON = ['#ff2e88','#fcf003','#19a7ff','#ff6a1f','#fff','#8b5cf6'];
+const ART = [
+ [300,400,`<rect width="300" height="400" fill="#ff2e88"/><path d="M95 170C95 60 205 60 205 170" fill="none" stroke="#19070f" stroke-width="13"/><path d="M52 165H248L268 335H32Z" fill="#19070f"/><path d="M52 165H248L252 200Q150 260 48 200Z" fill="#43182b"/><circle cx="150" cy="228" r="14" fill="#fcf003"/>`],
+ [300,400,`<rect width="300" height="400" fill="#d9d4cf"/><path d="M0 300H300V400H0Z" fill="#b9b1aa"/><g transform="rotate(14 150 200)"><rect x="88" y="70" width="130" height="260" rx="24" fill="#ff1f7d"/><rect x="102" y="86" width="58" height="62" rx="17" fill="#c90f5b"/><circle cx="120" cy="105" r="11" fill="#19070f"/><circle cx="142" cy="129" r="11" fill="#19070f"/></g>`],
+ [300,400,`<rect width="300" height="400" fill="#f1eeea"/><circle cx="105" cy="140" r="92" fill="#cfc8c1"/><circle cx="98" cy="132" r="90" fill="#fff"/><circle cx="215" cy="298" r="92" fill="#cfc8c1"/><circle cx="208" cy="290" r="90" fill="#fff"/>${[[98,132],[208,290]].map(([x,y])=>dots(170,160,160,(a,b,i)=>Math.hypot(a-80,b-80)<74?`<circle cx="${x+a-80}" cy="${y+b-80}" r="6.5" fill="${CON[i%6]}"/>`:'')).join('')}`],
+ [300,400,`<rect width="300" height="400" fill="#8b1238"/><rect x="66" y="60" width="180" height="285" rx="12" fill="#520a21"/><rect x="58" y="52" width="180" height="285" rx="12" fill="#e01260"/><rect x="58" y="52" width="24" height="285" rx="8" fill="#b30c4b"/><path d="M58 195H238" stroke="#19070f" stroke-width="5"/><path d="M160 172l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#f6c945"/>`],
+ [400,300,`<rect width="400" height="300" fill="#7cc6ff"/><path d="M0 235H400V300H0Z" fill="#fff"/><path d="M60 120Q200 88 340 120" fill="none" stroke="#19070f" stroke-width="12"/><path d="M45 115H185Q185 205 115 205T45 115Z" fill="#19070f"/><path d="M215 115H355Q355 205 285 205T215 115Z" fill="#19070f"/><path d="M70 130L115 130 88 180Q72 160 70 130ZM240 130L285 130 258 180Q242 160 240 130Z" fill="#ff4d97"/>`],
+ [300,400,Array.from({length:8},(_,i)=>`<rect y="${i*50}" width="300" height="50" fill="${i%2?'#fff':'#19070f'}"/>`).join('')+`<path d="M150 320C10 215 60 95 150 160 240 95 290 215 150 320Z" fill="#ff1f7d"/><path d="M92 185Q98 160 122 160" fill="none" stroke="#ffb3d1" stroke-width="10" stroke-linecap="round"/>`],
+ [300,400,`<rect width="300" height="400" fill="#ffd3e4"/><path d="M150 85Q75 140 92 245M150 85Q215 150 210 262" fill="none" stroke="#2f7d32" stroke-width="9"/><path d="M150 85Q215 35 262 82 205 122 150 85Z" fill="#43a047"/><circle cx="92" cy="272" r="55" fill="#c3082f"/><circle cx="210" cy="290" r="55" fill="#e01238"/><circle cx="72" cy="254" r="11" fill="#ff8fa6"/><circle cx="190" cy="272" r="11" fill="#ff8fa6"/>`],
+ [300,400,`<rect width="300" height="400" fill="#4a4a50"/><path d="M0 320L300 280V400H0Z" fill="#5e5e66"/><path d="M42 235L52 150Q88 172 112 145L176 215Q250 228 264 262V292H42Z" fill="#ff4d97"/><path d="M36 288H268V312Q150 326 36 312Z" fill="#fff"/><path d="M42 248Q130 228 160 292H42Z" fill="#c90f5b"/><path d="M118 178l24-20M136 197l24-20M154 216l24-20" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`],
+ [300,400,`<rect width="300" height="400" fill="#ff6a1f"/>${[0,60,120,180,240,300].map(a=>`<ellipse cx="150" cy="118" rx="42" ry="66" fill="#fff" transform="rotate(${a} 150 190)"/>`).join('')}<circle cx="150" cy="190" r="38" fill="#fcf003"/>`],
+ [300,400,Array.from({length:48},(_,i)=>`<rect x="${i%6*50}" y="${(i/6|0)*50}" width="50" height="50" fill="${(i+(i/6|0))%2?'#c9a7ff':'#fff'}"/>`).join('')+`<circle cx="150" cy="200" r="98" fill="#19070f"/><circle cx="150" cy="200" r="74" fill="none" stroke="#43182b" stroke-width="5"/><circle cx="150" cy="200" r="34" fill="#fcf003"/><circle cx="150" cy="200" r="6" fill="#19070f"/>`]
+];
+const samples = ART.map(([w, h, s]) => { const i = new Image(w * 2, h * 2);
+  i.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w*2}" height="${h*2}" viewBox="0 0 ${w} ${h}">${s}</svg>`); return i; });
+
+/* ---------- Zustand ---------- */
+let photos = [], nextId = 1, color = YELLOW, hold = 10, trash = null, finished = null, busy = false;
+let playing = !matchMedia('(prefers-reduced-motion:reduce)').matches, clock = 0, last = 0;
+
+/* ---------- Speicher auf diesem Gerät (darf fehlen) ---------- */
+const store = new Promise(ok => { try { const r = indexedDB.open('moodboard-video', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch { ok(null); } });
+let timer;
+const remember = () => { clearTimeout(timer); timer = setTimeout(async () => { const d = await store;
+  try { d?.transaction('s', 'readwrite').objectStore('s').put({color, hold, photos: photos.map(p => p.blob)}, 'project'); } catch {} }, 300); };
+async function restore() { const d = await store; if (!d) return;
+  const v = await new Promise(ok => { try { const r = d.transaction('s').objectStore('s').get('project'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(); } catch { ok(); } });
+  if (!v) return;
+  if (color === YELLOW && hold === 10) { color = v.color || YELLOW; hold = v.hold || 10; }
+  const old = [];
+  for (const b of v.photos || []) try { old.push(await load(b, b)); } catch {}
+  photos = [...old, ...photos]; changed(false); }
+
+/* ---------- Fotos ---------- */
+async function load(file, saved) {
+  const bmp = await createImageBitmap(file), s = Math.min(1, W * .79 / bmp.width, H * .6 / bmp.height);
+  const cv = document.createElement('canvas');
+  cv.width = Math.max(1, Math.round(bmp.width * s)); cv.height = Math.max(1, Math.round(bmp.height * s));
+  const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(bmp, 0, 0, cv.width, cv.height); bmp.close();
+  const png = /png|webp|gif|svg/.test(file.type);
+  const blob = saved || await new Promise(ok => cv.toBlob(ok, png ? 'image/png' : 'image/jpeg', .94));
+  return {id: nextId++, cv, blob};
+}
+let queue = Promise.resolve();
+const add = input => { const files = [...input]; return queue = queue.then(async () => {
+  const bad = []; let done = 0;
+  for (const f of files) {
+    $('status').textContent = `Lade Foto ${++done} von ${files.length}`;
+    try { photos.push(await load(f)); } catch { bad.push(f.name); }
+  }
+  trash = null; changed();
+  if (bad.length) $('status').textContent = `Nicht lesbar: ${bad.join(', ')}. Bitte als JPG oder PNG hinzufügen.`;
+}); };
+const ICON = {grip: '<svg viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h14"/></svg>', del: '<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>'};
+function tile(p) {
+  if (p.li) return p.li;
+  const li = p.li = document.createElement('li'); li.dataset.id = p.id;
+  li.append(p.cv);
+  li.insertAdjacentHTML('beforeend', `<button class="grip"><i>${ICON.grip}</i></button><button class="del"><i>${ICON.del}</i></button>`);
+  return li;
+}
+function changed(save = true) {
+  finished = null;
+  const n = photos.length, set = photos.map(tile);
+  [...$('list').children].forEach(li => set.includes(li) || li.remove());
+  set.forEach((li, i) => { if ($('list').children[i] !== li) $('list').insertBefore(li, $('list').children[i] || null);
+    li.children[1].ariaLabel = `Foto ${i + 1} verschieben, mit Pfeiltasten`; li.children[2].ariaLabel = `Foto ${i + 1} entfernen`; });
+  $('status').textContent = n ? `${n} ${n === 1 ? 'Foto' : 'Fotos'}. Zum Sortieren ziehen.` : 'Noch keine Fotos. Im Beispielvideo sind es 10.';
+  $('undo').hidden = !trash; $('clear').hidden = !n;
+  $('color').value = color; $('speed').value = hold;
+  $('speedOut').textContent = `${(hold / FPS).toLocaleString('de', {maximumFractionDigits: 2, minimumFractionDigits: 2})} Sekunden pro Foto`;
+  $('colors').querySelectorAll('button').forEach(b => b.ariaPressed = String(b.dataset.c === color));
+  const t = timing(n || samples.length, hold), sec = (t.frames / FPS).toLocaleString('de', {maximumFractionDigits: 1});
+  $('info').textContent = n ? `${sec} Sekunden, ${t.loops === 1 ? 'ein Durchlauf' : t.loops + ' Durchläufe'}` : 'Beispielbilder. Füg deine Fotos hinzu, dann erscheinen sie hier.';
+  $('save').disabled = busy || !n; if (!busy) $('msg').textContent = '';
+  shown = null;
+  if (save) remember();
+}
+const move = (from, to) => { if (to < 0 || to >= photos.length || from === to) return; photos.splice(to, 0, photos.splice(from, 1)[0]); trash = null; changed(); };
+const at = li => photos.findIndex(p => p.li === li);
+
+/* ---------- Vorschau ---------- */
+let shown = null;
+function tick(now) {
+  if (playing) clock += Math.min(now - last, 100); last = now;
+  const f = Math.floor(clock / 1000 * FPS), home = !$('home').hidden;
+  const imgs = home || !photos.length ? samples : photos.map(p => p.cv), h = home ? 10 : hold, i = indexAt(f, imgs.length, h);
+  const img = imgs[i], ready = !(img instanceof Image) || (img.complete && img.naturalWidth), key = `${home}|${i}|${ready}`;
+  if (key !== shown) { shown = key; paint($(home ? 'demo' : 'preview'), ready ? img : null, home ? YELLOW : color); }
+  requestAnimationFrame(tick);
+}
+const setPlay = v => { playing = v; $('play').textContent = v ? 'Pause' : 'Abspielen'; };
+
+/* ---------- Video erstellen ---------- */
+async function encode(onProgress) {
+  if (!self.VideoEncoder) throw {code: 'nocodec'};
+  let pick;
+  for (const [codec, name] of [['avc1.640028','avc'],['avc1.4d0028','avc'],['avc1.420028','avc'],['vp09.00.40.08','vp9']]) {
+    const cfg = {codec, width: W, height: H, bitrate: 10e6, framerate: FPS, ...(name === 'avc' && {avc: {format: 'avc'}})};
+    try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) { pick = {cfg, name}; break; } } catch {}
+  }
+  if (!pick) throw {code: 'nocodec'};
+  const imgs = photos.map(p => p.cv), bg = color, h = hold, {frames} = timing(imgs.length, h);
+  const target = new Mp4Muxer.ArrayBufferTarget();
+  const mux = new Mp4Muxer.Muxer({target, video: {codec: pick.name, width: W, height: H, frameRate: FPS}, fastStart: 'in-memory'});
+  let fail; const enc = new VideoEncoder({output: (c, m) => mux.addVideoChunk(c, m), error: e => fail = e});
+  enc.configure(pick.cfg);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  let was = -1;
+  try {
+    for (let k = 0; k < frames; k++) {
+      if (fail) throw fail;
+      const i = indexAt(k, imgs.length, h);
+      if (i !== was) { paint(cv, imgs[i], bg); was = i; }
+      const vf = new VideoFrame(cv, {timestamp: Math.round(k * 1e6 / FPS), duration: Math.round(1e6 / FPS)});
+      enc.encode(vf, {keyFrame: k % FPS === 0}); vf.close();
+      while (enc.encodeQueueSize > 4 && !fail) await new Promise(r => setTimeout(r, 4));
+      if (k % 5 === 0) { onProgress(k / frames); await new Promise(r => setTimeout(r)); }
+    }
+    await enc.flush(); if (fail) throw fail;
+  } finally { if (enc.state !== 'closed') enc.close(); }
+  mux.finalize();
+  return {blob: new Blob([target.buffer], {type: 'video/mp4'}), avc: pick.name === 'avc'};
+}
+const hosted = self.claude?.use ? claude.use('downloads') : null;
+async function deliver(blob) {
+  const filename = 'moodboard-video.mp4';
+  if (hosted) { const d = await hosted; if (!d) throw {code: 'unavailable'}; await d.save({filename, data: blob}); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+const ERR = {
+  nocodec: 'Dieser Browser kann keine Videos erstellen. Öffne die Seite in einem aktuellen Chrome, Edge oder Safari.',
+  declined: 'Nicht gespeichert. Tippe noch einmal auf „Video speichern“, wenn du es doch möchtest.',
+  rate_limited: 'Es ist schon eine Speicheranfrage offen. Warte kurz und versuch es noch einmal.',
+  host_unavailable: 'Die App kann keine Dateien speichern. Öffne die Seite im Browser.',
+  unavailable: 'Speichern ist in dieser Ansicht leider nicht möglich.'
+};
+async function save() {
+  if (busy || !photos.length) return;
+  busy = true; $('save').disabled = true; $('msg').textContent = '';
+  let text;
+  try {
+    let out = finished;
+    if (!out) {
+      $('bar').hidden = false; $('msg').textContent = 'Video wird erstellt';
+      const mark = finished = {}; 
+      out = await encode(v => $('bar').value = v);
+      if (finished === mark) finished = out;
+    }
+    $('bar').hidden = true; $('msg').textContent = 'Video ist fertig';
+    await deliver(out.blob);
+    text = out.avc ? 'Gespeichert. Den Sound wählst du jetzt in TikTok.' : 'Gespeichert, aber im Format VP9. Falls TikTok es ablehnt, erstelle das Video in Chrome, Edge oder Safari.';
+  } catch (e) {
+    if (finished && !finished.blob) finished = null;
+    text = ERR[e?.code] || 'Das hat nicht geklappt. Versuch es bitte noch einmal.'; console.error(e);
+  }
+  busy = false; $('bar').hidden = true; $('bar').value = 0; $('save').disabled = !photos.length; $('msg').textContent = text;
+}
+
+/* ---------- Bedienung ---------- */
+$('colors').innerHTML = COLORS.map(([c, n]) => `<button data-c="${c}" aria-label="${n}" title="${n}" style="background:${c}"></button>`).join('');
+$('colors').onclick = e => { const c = e.target.dataset.c; if (c) { color = c; changed(); } };
+$('color').oninput = e => { color = e.target.value; changed(); };
+$('speed').oninput = e => { hold = +e.target.value; changed(); };
+$('reset').onclick = () => { hold = 10; color = YELLOW; changed(); };
+$('file').onchange = e => { add(e.target.files); e.target.value = ''; };
+$('play').onclick = $('preview').onclick = () => setPlay(!playing);
+$('save').onclick = save;
+$('clear').onclick = () => { trash = photos; photos = []; changed(); };
+$('undo').onclick = () => { photos = trash; trash = null; changed(); };
+const list = $('list');
+list.onclick = e => { const b = e.target.closest('.del'); if (b) { trash = [...photos]; photos.splice(at(b.parentNode), 1); changed(); } };
+list.onkeydown = e => { const g = e.target.closest('.grip'), d = {ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1}[e.key];
+  if (g && d) { e.preventDefault(); const i = at(g.parentNode); move(i, i + d); g.focus(); } };
+let drag = null;
+list.onpointerdown = e => { const li = e.target.closest('li');
+  if (!li || e.button || e.target.closest('.del') || (e.pointerType !== 'mouse' && !e.target.closest('.grip'))) return;
+  drag = li; li.classList.add('drag'); list.setPointerCapture(e.pointerId); };
+list.onpointermove = e => { if (!drag) return;
+  const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('#list li');
+  if (over && over !== drag) move(at(drag), at(over)); };
+list.onpointerup = list.onpointercancel = () => { drag?.classList.remove('drag'); drag = null; };
+addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('over'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
+addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('over');
+  if (e.dataTransfer.files.length) { location.hash = 'editor'; add(e.dataTransfer.files); } });
+const route = () => { const ed = location.hash === '#editor'; $('home').hidden = ed; $('editor').hidden = !ed; clock = 0; shown = null; scrollTo(0, 0); };
+addEventListener('hashchange', route);
+route(); setPlay(playing); changed(false); queue = queue.then(restore); requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
