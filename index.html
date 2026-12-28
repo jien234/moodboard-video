@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Moodboard-Video</title>
-<meta name="claude:search" content="Ein Video-Editor für kurze Foto-Clips für TikTok und Instagram. Auf der Startseite hat jeder der sechs Stile einen eigenen bildschirmhohen Abschnitt mit laufender Vorschau: Moodboard, Jahresrückblick, 12-Monate-Raster, Polaroid-Stapel, Filmstreifen und Scrapbook. Im Editor fügt man eigene Fotos hinzu, sieht sofort die Vorschau und speichert das Video als MP4. Bunte Farbflächen, auch bekannt als Foto-Slideshow- oder Video-Maker.">
+<meta name="claude:search" content="Ein Video-Editor für kurze Clips aus Fotos und Videos für TikTok und Instagram. Auf der Startseite hat jeder der sechs Stile einen eigenen bildschirmhohen Abschnitt mit laufender Vorschau: Moodboard, Jahresrückblick, 12-Monate-Raster, Polaroid-Stapel, Filmstreifen und Scrapbook. Im Editor fügt man eigene Fotos und Videoclips hinzu, sieht sofort die Vorschau und speichert das Video als MP4. Bunte Farbflächen, auch bekannt als Foto-Slideshow- oder Video-Maker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;800&family=Outfit:wght@400&display=swap">
 <style>
@@ -60,6 +60,7 @@ html:has(#home:not([hidden])){scroll-snap-type:y proximity}
 #list button i{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#fff;pointer-events:none}
 #list .grip{left:0;touch-action:none;cursor:grab}
 #list .del{right:0}
+#list .len{position:absolute;left:6px;top:44px;padding:2px 7px;border-radius:7px;background:var(--ink);color:#fff;font-size:13px;pointer-events:none}
 #list .pos{inset:auto 6px 6px;width:auto;height:36px;padding:0;border-radius:9px;background:#fff;font-size:15px}
 #list .pos::after{content:"";position:absolute;inset:-6px}
 #list .pos[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -170,8 +171,8 @@ footer a:focus-visible{outline-color:#fff}
   <section class="work">
     <a class="back" href="#start">Zurück zur Auswahl</a>
     <h1 id="style"></h1>
-    <label class="drop" id="drop"><b>Fotos hinzufügen</b><span>Auswählen oder hierher ziehen</span>
-      <input type="file" id="file" accept="image/*" multiple></label>
+    <label class="drop" id="drop"><b>Fotos und Videos hinzufügen</b><span>Auswählen oder hierher ziehen</span>
+      <input type="file" id="file" accept="image/*,video/*" multiple></label>
     <div class="row"><span id="status" role="status"></span>
       <span><button class="quiet" id="undo" hidden>Rückgängig</button><button class="quiet" id="clear" hidden>Alle entfernen</button></span></div>
     <ul id="list"></ul>
@@ -193,7 +194,7 @@ footer a:focus-visible{outline-color:#fff}
       <div class="ends"><span>Schnell</span><span>Langsam</span></div>
       <button class="quiet" id="reset" style="margin-left:-12px"></button>
     </fieldset>
-    <p style="max-width:60ch">Deine Fotos bleiben auf diesem Gerät und werden nicht hochgeladen. Das Video hat keinen Ton, den Sound wählst du beim Posten in TikTok oder Instagram.</p>
+    <p style="max-width:60ch">Deine Fotos und Videos bleiben auf diesem Gerät und werden nicht hochgeladen. Videos laufen im Edit mit und beginnen von vorn, wenn sie zu kurz sind. Das fertige Video hat keinen Ton, den Sound wählst du beim Posten in TikTok oder Instagram.</p>
   </section>
   <section class="stage" aria-label="Vorschau">
     <canvas id="preview" width="720" height="1280" tabindex="0" role="img" aria-label="Vorschau deines Videos"></canvas>
@@ -325,6 +326,24 @@ function paintScrap(c, imgs, f, h) {
   }
 }
 
+/* Für Videoclips: welche Nummern sind im Bild f sichtbar und laufen mit? */
+const LIVE = {
+  m: (f, n, h) => [indexAt(f, n, h)],
+  z: (f, n, h) => { const {outer} = zoomAt(Math.floor(f / h), n); return [outer, outer - 1, outer - 2].filter(i => i >= 0); },
+  g: (f, n, h) => [...Array(Math.min(n, 12)).keys()].filter(i => f + IN > i * h),
+  p: (f, n, h) => { const top = Math.min(n - 1, Math.floor((f + DROP) / h)); return [top, top - 1, top - 2, top - 3].filter(i => i >= 0); },
+  f: (f, n, h) => [...new Set([-1, 0, 1, 2].map(d => (Math.floor(f / h) + d + n) % n))],
+  s: (f, n, h) => { for (const [from, count] of pages(n)) { const len = count * h + TURN; if (f < len) return [...Array(count).keys()].filter(j => f >= j * h).map(j => from + j); f -= len; } return []; }
+};
+/* Bild, ab dem Clip i läuft */
+const startOf = (kind, i, n, h) => {
+  if (kind === 'z') return i ? ((i - 1) * ZSTEPS + 1) * h : 0;
+  if (kind === 's') { let t = 0; for (const [from, count] of pages(n)) { if (i < from + count) return t + (i - from) * h; t += count * h + TURN; } }
+  if (kind === 'f') return 0;
+  return Math.max(0, i * h - (kind === 'g' ? IN : kind === 'p' ? DROP : 0));
+};
+const clipTime = (p, kind, i, f, n, h) => Math.max(0, f - startOf(kind, i, n, h)) / FPS % p.clip.dur;
+
 /* Alle Stile: hold = Bilder pro Foto (bzw. pro Schritt), frames = Länge des Videos */
 const STYLES = {
   m: {hash: '#editor', name: 'Moodboard', file: 'moodboard-video', hold: 10, min: 4, max: 30, color: YELLOW, ref: 10, frames: (n, h) => timing(n, h).frames},
@@ -381,15 +400,22 @@ let playing = !matchMedia('(prefers-reduced-motion:reduce)').matches, clock = 0,
 /* ---------- Speicher auf diesem Gerät (darf fehlen) ---------- */
 const store = new Promise(ok => { try { const r = indexedDB.open('moodboard-video', 1);
   r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch { ok(null); } });
-let timer;
-const remember = () => { clearTimeout(timer); timer = setTimeout(async () => { const d = await store;
-  try { d?.transaction('s', 'readwrite').objectStore('s').put({holds: {...hold}, colors: {...colors}, grid: {...grid}, zoom: {...zoom}, photos: photos.map(p => p.blob), spots: photos.map(p => p.spot || null)}, 'project'); } catch {} }, 300); };
+let timer; const kept = new Set();                       // Dateien einzeln ablegen, damit Einstellungen schnell gespeichert sind
+const remember = () => { clearTimeout(timer); timer = setTimeout(async () => { const d = await store; if (!d) return;
+  const write = fn => new Promise(ok => { try { const t = d.transaction('s', 'readwrite'); t.oncomplete = () => ok(true); t.onerror = t.onabort = () => ok(false); fn(t.objectStore('s')); } catch { ok(false); } });
+  const now = [...photos];
+  for (const p of now) if (!kept.has(p.uid) && await write(o => o.put(p.blob, 'file:' + p.uid))) kept.add(p.uid);
+  const items = now.filter(p => kept.has(p.uid)).map(p => ({uid: p.uid, spot: p.spot || null}));
+  if (!await write(o => o.put({holds: {...hold}, colors: {...colors}, grid: {...grid}, zoom: {...zoom}, items}, 'project'))) return;
+  for (const u of [...kept]) if (!photos.some(p => p.uid === u) && await write(o => o.delete('file:' + u))) kept.delete(u); }, 300); };
 async function restore() { const d = await store; if (!d) return;
-  const v = await new Promise(ok => { try { const r = d.transaction('s').objectStore('s').get('project'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(); } catch { ok(); } });
+  const read = key => new Promise(ok => { try { const r = d.transaction('s').objectStore('s').get(key); r.onsuccess = () => ok(r.result); r.onerror = () => ok(); } catch { ok(); } });
+  const v = await read('project');
   if (!v) return;
   Object.assign(hold, v.hold && {m: v.hold}, v.holdZ && {z: v.holdZ}, v.holds); Object.assign(colors, v.color && {m: v.color}, v.colors); Object.assign(zoom, v.zoom); Object.assign(grid, v.grid);
   const old = [];
-  for (const [i, b] of (v.photos || []).entries()) try { old.push({...await load(b, b), spot: v.spots?.[i] || null}); } catch {}
+  for (const [i, b] of (v.photos || []).entries()) try { old.push({...await load(b, b), spot: v.spots?.[i] || null}); } catch {}   // alte Fassung
+  for (const {uid, spot} of v.items || []) try { const b = await read('file:' + uid); kept.add(uid); if (b) old.push({...await load(b, b), uid, spot}); } catch {}
   photos = [...old, ...photos]; changed(false); }
 
 /* ---------- Fotos ---------- */
@@ -399,23 +425,47 @@ function shrink(img, max) {
   cv.width = Math.max(1, Math.round(img.width * k)); cv.height = Math.max(1, Math.round(img.height * k));
   const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, cv.width, cv.height); return cv;
 }
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
+const isVideo = f => /^video\//.test(f.type) || (!f.type && /\.(mp4|mov|m4v|webm)$/i.test(f.name || ''));
+let bunny;                                                // Videoleser erst laden, wenn ein Video dazukommt
+const getBunny = () => bunny ||= new Promise((ok, no) => { const t = document.createElement('script'); t.src = 'lib/mediabunny.min.js'; t.onload = () => ok(Mediabunny); t.onerror = () => { bunny = null; no({code: 'loader'}); }; document.head.append(t); });
+async function openClip(blob, max) {
+  const B = await getBunny(), input = new B.Input({source: new B.BlobSource(blob), formats: B.ALL_FORMATS});
+  try {
+    const track = await input.getPrimaryVideoTrack(); if (!track || !await track.canDecode()) throw {code: 'codec'};
+    const w = await track.getDisplayWidth(), h = await track.getDisplayHeight(), k = Math.min(1, max / Math.max(w, h));
+    const first = await track.getFirstTimestamp(), dur = await track.computeDuration() - first;
+    return {input, first, dur: Math.max(dur, 1 / FPS), sink: new B.CanvasSink(track, {width: Math.round(w * k), height: Math.round(h * k), fit: 'fill', poolSize: 1})};
+  } catch (e) { input.dispose(); throw e; }
+}
+async function loadClip(file) {
+  const c = await openClip(file, 1400);
+  try {
+    const cv = shrink((await c.sink.getCanvas(c.first)).canvas, 1400), v = document.createElement('video');
+    v.muted = v.loop = v.playsInline = true; v.preload = 'auto';
+    v.onloadedmetadata = () => { v.width = v.videoWidth; v.height = v.videoHeight; };
+    v.src = URL.createObjectURL(file);
+    return {id: nextId++, uid: newId(), cv, blob: file, spot: null, clip: {v, dur: c.dur}};
+  } finally { c.input.dispose(); }
+}
 async function load(file, saved) {
+  if (isVideo(file)) return loadClip(file);
   const bmp = await createImageBitmap(file), cv = shrink(bmp, 1400);
   let blob = saved || file;
   if (!saved && Math.max(bmp.width, bmp.height) > 3200) {
     const big = shrink(bmp, 3200); blob = await new Promise(ok => big.toBlob(ok, 'image/jpeg', .92)) || file; big.width = 0;
   }
-  bmp.close(); return {id: nextId++, cv, blob, spot: null};
+  bmp.close(); return {id: nextId++, uid: newId(), cv, blob, spot: null};
 }
 let queue = Promise.resolve();
 const add = input => { const files = [...input]; return queue = queue.then(async () => {
   const bad = []; let done = 0;
   for (const f of files) {
-    $('status').textContent = `Lade Foto ${++done} von ${files.length}`;
+    $('status').textContent = `Lade Datei ${++done} von ${files.length}`;
     try { photos.push(await load(f)); } catch { bad.push(f.name); }
   }
   trash = null; changed();
-  if (bad.length) $('status').textContent = `Nicht lesbar: ${bad.join(', ')}. Bitte als JPG oder PNG hinzufügen.`;
+  if (bad.length) $('status').textContent = `Nicht lesbar: ${bad.join(', ')}. Fotos bitte als JPG oder PNG, Videos als MP4 (H.264) hinzufügen.`;
 }); };
 const ICON = {grip: '<svg viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h14"/></svg>', del: '<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>'};
 function tile(p) {
@@ -423,8 +473,11 @@ function tile(p) {
   const li = p.li = document.createElement('li'); li.dataset.id = p.id;
   li.append(p.cv);
   li.insertAdjacentHTML('beforeend', `<button class="grip"><i>${ICON.grip}</i></button><button class="del"><i>${ICON.del}</i></button><button class="pos">Position</button>`);
+  if (p.clip) { const t = document.createElement('span'), d = Math.max(1, Math.round(p.clip.dur)); t.className = 'len'; t.textContent = `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}`; t.title = 'Video'; li.append(t); }
   return li;
 }
+const countText = () => { const v = photos.filter(p => p.clip).length, f = photos.length - v;
+  return [f && `${f} ${f === 1 ? 'Foto' : 'Fotos'}`, v && `${v} ${v === 1 ? 'Video' : 'Videos'}`].filter(Boolean).join(', '); };
 function changed(save = true) {
   finished = null; if (view === 'home') { redraw(); if (save) remember(); return; }
   const S = STYLES[view], h0 = hold[view], color = colors[view];
@@ -432,24 +485,25 @@ function changed(save = true) {
   const n = photos.length, set = photos.map(tile), z = isZ();
   [...$('list').children].forEach(li => set.includes(li) || li.remove());
   set.forEach((li, i) => { if ($('list').children[i] !== li) $('list').insertBefore(li, $('list').children[i] || null);
-    li.children[1].ariaLabel = `Foto ${i + 1} verschieben, mit Pfeiltasten`; li.children[2].ariaLabel = `Foto ${i + 1} entfernen`;
-    const b = li.children[3]; b.hidden = !isZ() || !i; b.ariaPressed = String(photos[i] === placing); b.ariaLabel = `Position des kleinen Bildes in Foto ${i + 1} ändern`; });
-  $('status').textContent = n ? `${n} ${n === 1 ? 'Foto' : 'Fotos'}. Zum Sortieren ziehen.` : `Noch keine Fotos. Gut passen etwa ${S.ref}.`;
+    li.children[1].ariaLabel = `Bild ${i + 1} verschieben, mit Pfeiltasten`; li.children[2].ariaLabel = `Bild ${i + 1} entfernen`;
+    const b = li.children[3]; b.hidden = !isZ() || !i; b.ariaPressed = String(photos[i] === placing); b.ariaLabel = `Position des kleinen Bildes in Bild ${i + 1} ändern`; });
+  $('status').textContent = n ? `${countText()}. Zum Sortieren ziehen.` : `Noch leer. Gut passen etwa ${S.ref} Fotos oder Videos.`;
   $('undo').hidden = !trash; $('clear').hidden = !n;
   document.querySelectorAll('[data-for]').forEach(e => e.hidden = !e.dataset.for.includes(view));
   $('style').textContent = S.name; $('reset').textContent = 'mz'.includes(view) ? 'Wie im Beispielvideo' : 'Zurücksetzen';
   $('months').querySelectorAll('button').forEach(b => b.ariaPressed = String(b.dataset.l === grid.months));
-  if (color) $('color').value = color; $('speed').min = S.min; $('speed').max = S.max; $('speed').value = h0;
+  if (color) $('color').value = color; $('speed').min = S.min; $('speed').max = Math.max(h0, S.max * (!z && photos.some(p => p.clip) ? 3 : 1));   // mit Videos sind auch lange Abschnitte sinnvoll
+  $('speed').value = h0;
   if ($('left').value !== zoom.left) $('left').value = zoom.left; if ($('right').value !== zoom.right) $('right').value = zoom.right;
   const num = (v, d) => v.toLocaleString('de', {maximumFractionDigits: d});
-  $('speedOut').textContent = z ? `${num(h0 / FPS, 2)} Sekunden pro Schritt, 8 Schritte pro Foto` : `${num(h0 / FPS, 2)} Sekunden pro Foto`;
+  $('speedOut').textContent = z ? `${num(h0 / FPS, 2)} Sekunden pro Schritt, 8 Schritte pro Foto` : `${num(h0 / FPS, 2)} Sekunden pro Bild`;
   $('colors').querySelectorAll('button').forEach(b => b.ariaPressed = String(b.dataset.c === color));
   $('format').querySelectorAll('button').forEach(b => b.ariaPressed = String(b.dataset.f === zoom.format));
   const [w, h] = size(), pv = $('preview'); pv.classList.toggle('wide', w > h); pv.classList.toggle('place', !!placing);
   if (pv.width !== w / 1.5) { pv.width = w / 1.5; pv.height = h / 1.5; }
   const sec = num(length(n || 1) / FPS, 1), loops = view === 'm' ? timing(n || 1, h0).loops : 0;
-  $('info').textContent = placing ? 'Zieh das kleine Bild an die Stelle, an der es gut passt.' : !n ? 'Beispielbilder. Füg deine Fotos hinzu, dann erscheinen sie hier.'
-    : n < need() ? 'Für diesen Stil brauchst du mindestens 2 Fotos.' : S.max12 && n < 12 ? `${sec} Sekunden. Für alle 12 Monate ${n === 11 ? 'fehlt noch 1 Foto' : `fehlen noch ${12 - n} Fotos`}.` : S.max12 && n > 12 ? `${sec} Sekunden. Nur die ersten 12 Fotos kommen ins Video.`
+  $('info').textContent = placing ? 'Zieh das kleine Bild an die Stelle, an der es gut passt.' : !n ? 'Beispielbilder. Füg Fotos oder Videos hinzu, dann erscheinen sie hier.'
+    : n < need() ? 'Für diesen Stil brauchst du mindestens 2 Fotos oder Videos.' : S.max12 && n < 12 ? `${sec} Sekunden. Für alle 12 Monate ${n === 11 ? 'fehlt noch 1 Bild' : `fehlen noch ${12 - n} Bilder`}.` : S.max12 && n > 12 ? `${sec} Sekunden. Nur die ersten 12 kommen ins Video.`
     : !loops ? `${sec} Sekunden` : `${sec} Sekunden, ${loops === 1 ? 'ein Durchlauf' : loops + ' Durchläufe'}`;
   $('save').disabled = busy || n < need(); if (!busy) $('msg').textContent = '';
   redraw();
@@ -459,19 +513,31 @@ const move = (from, to) => { if (to < 0 || to >= photos.length || from === to) r
 const at = li => photos.findIndex(p => p.li === li);
 
 /* ---------- Vorschau ---------- */
-const sceneSet = () => photos.length ? photos.map(p => ({img: p.cv, spot: p.spot})) : scenes;
+/* Vorschaubild: laufendes Video, sobald es bereit ist, sonst das Standbild */
+const live = p => p.clip && p.clip.v.readyState > 1 && p.clip.v.width ? p.clip.v : p.cv;
+const sceneSet = () => photos.length ? photos.map(p => ({img: live(p), spot: p.spot})) : scenes;
+/* Clips in der Vorschau an die Zeit im Edit angleichen */
+function syncClips(kind, f, h) {
+  const n = photos.length, on = kind ? LIVE[kind](f, n, h) : [];
+  photos.forEach((p, i) => { if (!p.clip) return; const {v, dur} = p.clip;
+    if (!on.includes(i)) { if (!v.paused) v.pause(); return; }
+    const want = clipTime(p, kind, i, f, n, h), gap = Math.abs(v.currentTime - want), off = Math.min(gap, dur - gap);
+    if (!v.seeking && v.readyState && off > (playing && !placing ? .35 : .05)) v.currentTime = want;
+    if (playing && !placing) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); });
+}
 const demos = Object.keys(STYLES).map(k => [$('demo-' + k), k]);
 function show(cv, kind, f, sample) {
   const S = STYLES[kind], h = sample ? S.hold : hold[kind], bg = sample ? S.color : colors[kind], own = !sample && photos.length;
-  const once = (key, fn) => { if (cv.key !== key) { cv.key = key; fn(); } };
+  const clips = own && photos.some(p => p.clip), once = (key, fn) => { if (clips || cv.key !== key) { cv.key = key; fn(); } };
+  if (clips) syncClips(kind, placing ? photos.indexOf(placing) * ZSTEPS * h : f % length(photos.length), h);
   if (kind === 'z') {
     const set = sample ? scenes : sceneSet(), step = !sample && placing ? photos.indexOf(placing) * ZSTEPS : Math.floor(f / h) % zoomSteps(set.length);
     once(step, () => paintZoom(cv, set, step, sample ? 'my 2026' : zoom.left, sample ? 'in pictures' : zoom.right));
   } else if (kind === 'm') {
-    const imgs = own ? photos.map(p => p.cv) : samples, i = indexAt(f, imgs.length, h);
+    const imgs = own ? photos.map(live) : samples, i = indexAt(f, imgs.length, h);
     once(i, () => paint(cv, imgs[i], bg));
   } else {
-    const imgs = own ? photos.map(p => p.cv) : mixed.slice(0, S.demo), k = f % S.frames(imgs.length, h);
+    const imgs = own ? photos.map(live) : mixed.slice(0, S.demo), k = f % S.frames(imgs.length, h);
     once(k, () => paintStyle(cv, kind, imgs, k, h, bg, sample ? {months: 'de'} : grid));
   }
 }
@@ -502,18 +568,25 @@ async function encode(onProgress) {
   let fail; const enc = new VideoEncoder({output: (c, m) => mux.addVideoChunk(c, m), error: e => fail = e});
   enc.configure(pick.cfg);
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  /* Clips Bild für Bild lesen: zuerst festlegen, welcher Clip in welchem Bild gebraucht wird */
+  const n = list.length, wants = list.map(p => p.clip ? [] : null), readers = {};
+  for (let k = 0; k < frames; k++) for (const i of LIVE[kind](k, n, h)) wants[i]?.push(clipTime(list[i], kind, i, k, n, h));
+  const now = [...imgs];                                  // aktuelles Bild jedes Fotos oder Clips
   let was = -1;
   try {
+    for (const [i, t] of wants.entries()) if (t?.length) { const c = await openClip(list[i].blob, z ? 1920 : 1300); readers[i] = {input: c.input, it: c.sink.canvasesAtTimestamps(t.map(x => c.first + x))}; }
     for (let k = 0; k < frames; k++) {
       if (fail) throw fail;
+      let moved = false;
+      for (const i of LIVE[kind](k, n, h)) if (readers[i]) { const {value} = await readers[i].it.next(); if (value) { now[i] = value.canvas; moved = true; } }
       const i = z ? Math.floor(k / h) : kind === 'm' ? indexAt(k, imgs.length, h) : k;
-      if (i !== was && z) {
+      if (z) { if (i !== was || moved) {
         const {outer} = zoomAt(i, list.length);
         for (const o in big) if (o < outer - 1) { big[o].close(); delete big[o]; }
-        for (const o of [outer - 1, outer]) if (o >= 0) big[o] ||= await createImageBitmap(list[o].blob);
-        paintZoom(cv, set, i, left, right, big);
-      } else if (i !== was && kind === 'm') paint(cv, imgs[i], bg);
-      else if (i !== was) paintStyle(cv, kind, imgs, k, h, bg, opt);
+        for (const o of [outer - 1, outer]) if (o >= 0 && !list[o].clip) big[o] ||= await createImageBitmap(list[o].blob);
+        paintZoom(cv, set.map((p, i) => ({...p, img: now[i]})), i, left, right, big);
+      } } else if (kind === 'm') { if (i !== was || moved) paint(cv, now[i], bg); }
+      else paintStyle(cv, kind, now, k, h, bg, opt);
       was = i;
       const vf = new VideoFrame(cv, {timestamp: Math.round(k * 1e6 / FPS), duration: Math.round(1e6 / FPS)});
       enc.encode(vf, {keyFrame: k % FPS === 0}); vf.close();
@@ -521,8 +594,8 @@ async function encode(onProgress) {
       if (k % 5 === 0) { onProgress(k / frames); await new Promise(r => setTimeout(r)); }
     }
     await enc.flush(); if (fail) throw fail;
-  } finally { if (enc.state !== 'closed') enc.close(); Object.values(big).forEach(b => b.close()); }
-  mux.finalize();
+  } finally { if (enc.state !== 'closed') enc.close(); Object.values(big).forEach(b => b.close()); for (const c of Object.values(readers)) { c.it.return?.().catch(() => {}); c.input.dispose(); } }
+  onProgress(1); mux.finalize();
   return {blob: new Blob([target.buffer], {type: 'video/mp4'}), avc: pick.name === 'avc', filename: STYLES[kind].file + '.mp4'};
 }
 const hosted = self.claude?.use ? claude.use('downloads') : null;
@@ -532,6 +605,7 @@ async function deliver({blob, filename}) {
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 const ERR = {
+  loader: 'Der Videoleser konnte nicht geladen werden. Prüf deine Internetverbindung und versuch es noch einmal.',
   nocodec: 'Dieser Browser kann keine Videos erstellen. Öffne die Seite in einem aktuellen Chrome, Edge oder Safari.',
   declined: 'Nicht gespeichert. Tippe noch einmal auf „Video speichern“, wenn du es doch möchtest.',
   rate_limited: 'Es ist schon eine Speicheranfrage offen. Warte kurz und versuch es noch einmal.',
@@ -606,7 +680,7 @@ addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add(
 addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
 addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('over');
   if (e.dataTransfer.files.length) { if (view === 'home') location.hash = 'editor'; add(e.dataTransfer.files); } });
-const route = () => { const from = view; view = Object.keys(STYLES).find(k => STYLES[k].hash === location.hash) || 'home'; $('home').hidden = view !== 'home'; $('editor').hidden = view === 'home'; clock = 0; changed(false);
+const route = () => { const from = view; view = Object.keys(STYLES).find(k => STYLES[k].hash === location.hash) || 'home'; $('home').hidden = view !== 'home'; $('editor').hidden = view === 'home'; clock = 0; syncClips(null); changed(false);
   if (view === 'home' && from !== 'home') $('part-' + from).scrollIntoView(); else scrollTo(0, 0); };
 document.querySelectorAll('.next').forEach(b => b.onclick = () => $(b.dataset.to).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}));
 addEventListener('hashchange', route);

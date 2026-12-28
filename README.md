@@ -1,6 +1,6 @@
 # moodboard-video
 
-Website, die aus eigenen Fotos kurze Videos (MP4, ohne Ton) erstellt. Es gibt sechs Stile:
+Website, die aus eigenen Fotos und Videoclips kurze Videos (MP4, ohne Ton) erstellt. Es gibt sechs Stile:
 
 - **Moodboard:** schnelle Schnitte auf farbigem Hintergrund, 9:16
 - **Jahresrückblick:** jedes Foto schrumpft in das nächste hinein, mit eigenem Text, 16:9 oder 9:16
@@ -11,8 +11,8 @@ Website, die aus eigenen Fotos kurze Videos (MP4, ohne Ton) erstellt. Es gibt se
 
 **Website:** https://jien234.github.io/moodboard-video/
 
-Stil wählen, Fotos hinzufügen und sortieren, anpassen, Video speichern. Alles läuft im Browser, die Fotos werden nicht hochgeladen.
+Stil wählen, Fotos und Videos hinzufügen und sortieren, anpassen, Video speichern. Alles läuft im Browser, nichts wird hochgeladen.
 
 Zum lokalen Ausprobieren `index.html` in einem aktuellen Chrome, Edge oder Safari öffnen.
 
-Erstellt von [@jien.wng](https://www.instagram.com/jien.wng/). Das Video schreibt [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT-Lizenz, siehe `lib/mp4-muxer.LICENSE`).
+Erstellt von [@jien.wng](https://www.instagram.com/jien.wng/). Das Video schreibt [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT-Lizenz, siehe `lib/mp4-muxer.LICENSE`). Videoclips liest [Mediabunny](https://github.com/Vanilagy/mediabunny) (MPL-2.0, siehe `lib/mediabunny.LICENSE`).
