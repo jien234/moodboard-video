@@ -1,10 +1,13 @@
 # moodboard-video
 
-Website, die aus eigenen Fotos ein schnelles Moodboard-Video im Hochformat (1080×1920, MP4, ohne Ton) erstellt.
+Website, die aus eigenen Fotos kurze Videos (MP4, ohne Ton) erstellt. Es gibt zwei Stile:
+
+- **Moodboard:** schnelle Schnitte auf farbigem Hintergrund, 9:16
+- **Jahresrückblick:** jedes Foto schrumpft in das nächste hinein, mit eigenem Text, 16:9 oder 9:16
 
 **Website:** https://jien234.github.io/moodboard-video/
 
-Fotos hinzufügen, sortieren, Hintergrundfarbe und Tempo wählen, Video speichern. Alles läuft im Browser, die Fotos werden nicht hochgeladen.
+Stil wählen, Fotos hinzufügen und sortieren, anpassen, Video speichern. Alles läuft im Browser, die Fotos werden nicht hochgeladen.
 
 Zum lokalen Ausprobieren `index.html` in einem aktuellen Chrome, Edge oder Safari öffnen.
 
