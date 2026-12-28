@@ -1,9 +1,13 @@
 # moodboard-video
 
-Website, die aus eigenen Fotos kurze Videos (MP4, ohne Ton) erstellt. Es gibt zwei Stile:
+Website, die aus eigenen Fotos kurze Videos (MP4, ohne Ton) erstellt. Es gibt sechs Stile:
 
 - **Moodboard:** schnelle Schnitte auf farbigem Hintergrund, 9:16
 - **Jahresrückblick:** jedes Foto schrumpft in das nächste hinein, mit eigenem Text, 16:9 oder 9:16
+- **12-Monate-Raster:** ein Raster füllt sich von Januar bis Dezember
+- **Polaroid-Stapel:** Fotos fallen mit weißem Rahmen auf einen Stapel
+- **Filmstreifen:** Fotos laufen als Filmrolle durchs Bild
+- **Scrapbook:** Fotos mit Papierrand und Klebeband auf einer Heftseite
 
 **Website:** https://jien234.github.io/moodboard-video/
 

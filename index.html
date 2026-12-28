@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Moodboard-Video</title>
-<meta name="claude:search" content="Ein Video-Editor für kurze Foto-Clips für TikTok und Instagram. Auf der Startseite hat jeder Stil einen eigenen bildschirmhohen Abschnitt mit laufender Vorschau und kurzer Beschreibung: Moodboard mit schnellen Schnitten oder Jahresrückblick mit verschachteltem Zoom. Im Editor fügt man links eigene Fotos hinzu und sieht rechts sofort die Vorschau. Das fertige Video wird als MP4 gespeichert. Knallgelb und Pink, auch bekannt als Foto-Slideshow- oder Video-Maker.">
+<meta name="claude:search" content="Ein Video-Editor für kurze Foto-Clips für TikTok und Instagram. Auf der Startseite hat jeder der sechs Stile einen eigenen bildschirmhohen Abschnitt mit laufender Vorschau: Moodboard, Jahresrückblick, 12-Monate-Raster, Polaroid-Stapel, Filmstreifen und Scrapbook. Im Editor fügt man eigene Fotos hinzu, sieht sofort die Vorschau und speichert das Video als MP4. Bunte Farbflächen, auch bekannt als Foto-Slideshow- oder Video-Maker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;800&family=Outfit:wght@400&display=swap">
 <style>
@@ -26,7 +26,9 @@ canvas{display:block;max-width:100%}
 /* Startseite: ein bildschirmhoher Abschnitt pro Stil */
 html:has(#home:not([hidden])){scroll-snap-type:y proximity}
 .part{position:relative;min-height:100vh;min-height:100svh;display:grid;align-items:center;gap:32px clamp(28px,6vw,88px);padding:84px max(5vw,16px,calc((100vw - 1160px)/2));scroll-snap-align:start}
-#part-m{grid-template-columns:minmax(0,1fr) auto}
+.part.l{grid-template-columns:minmax(0,1fr) auto}
+.part.r{grid-template-columns:auto minmax(0,1fr)}
+#part-g{background:#7cc6ff}#part-p{background:#c9a7ff}#part-f{background:#ff6a1f}#part-s{background:#fff7dc}
 #part-z{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);background:var(--yellow)}
 #home h1{position:absolute;top:24px;left:max(5vw,16px,calc((100vw - 1160px)/2));font-size:20px;z-index:1}
 .part h2{font-size:clamp(36px,5.4vw,52px)}
@@ -90,7 +92,7 @@ footer{background:var(--ink);color:#fff;text-align:center;padding:10px 16px}
 footer a{display:inline-flex;align-items:center;min-height:44px;font-weight:800}
 footer a:focus-visible{outline-color:#fff}
 @media(max-width:640px){
- #part-m,#part-z{grid-template-columns:minmax(0,1fr);align-content:center;gap:24px;padding-block:72px}
+ .part.l,.part.r,#part-z{grid-template-columns:minmax(0,1fr);align-content:center;gap:24px;padding-block:72px}
  .card{order:-1}
  .tall{width:min(270px,70vw,calc((100svh - 400px)*.5625));min-width:190px;justify-self:center}
  #editor{grid-template-columns:minmax(0,1fr)}
@@ -103,23 +105,63 @@ footer a:focus-visible{outline-color:#fff}
 <body>
 <main id="home">
   <h1>Deine Fotos als Video</h1>
-  <section class="part" id="part-m">
+  <section class="part l" id="part-m">
     <div>
       <h2>Moodboard</h2>
       <p>Deine Fotos wechseln im schnellen Takt auf einem farbigen Hintergrund. Gut für Outfits, Farben und Stimmungen.</p>
       <p>Am besten mit etwa 10 Fotos, Hochformat, rund 10 Sekunden. Nach diesem <a href="https://www.tiktok.com/@sw4geverywhere/video/7721353598491315478" target="_blank" rel="noopener">TikTok-Video</a>.</p>
       <a class="btn" href="#editor">Moodboard erstellen</a>
     </div>
-    <a class="card tall" href="#editor" aria-label="Stil Moodboard öffnen"><canvas id="demo" width="540" height="960"></canvas></a>
-    <button class="quiet next" id="next">Weiter zum Jahresrückblick</button>
+    <a class="card tall" href="#editor" aria-label="Stil Moodboard öffnen"><canvas id="demo-m" width="540" height="960"></canvas></a>
+    <button class="quiet next" data-to="part-z">Weiter zum Jahresrückblick</button>
   </section>
   <section class="part" id="part-z">
-    <a class="card" href="#zoom" aria-label="Stil Jahresrückblick öffnen"><canvas id="demo2" width="960" height="540"></canvas></a>
+    <a class="card" href="#zoom" aria-label="Stil Jahresrückblick öffnen"><canvas id="demo-z" width="960" height="540"></canvas></a>
     <div>
       <h2>Jahres&shy;rückblick</h2>
       <p>Jedes Foto schrumpft in das nächste hinein, dazu steht links und rechts dein eigener Text. Gut für Reisen und dein Jahr in Bildern.</p>
       <p>Am besten mit etwa 12 Fotos, Quer- oder Hochformat, rund 15 Sekunden. Nach diesem <a href="https://www.instagram.com/reel/DhK9yBABl7y/" target="_blank" rel="noopener">Reel</a>.</p>
       <a class="btn" href="#zoom">Jahresrückblick erstellen</a>
+    </div>
+    <button class="quiet next" data-to="part-g">Weiter: 12-Monate-Raster</button>
+  </section>
+  <section class="part l" id="part-g">
+    <div>
+      <h2>12-Monate-Raster</h2>
+      <p>Ein Raster füllt sich im Takt von Januar bis Dezember, ein Foto pro Monat. Am Ende siehst du das ganze Jahr auf einen Blick.</p>
+      <p>Mit 12 Fotos, Hochformat, rund 7 Sekunden. Die Monatsnamen gibt es auf Deutsch, auf Englisch oder gar nicht.</p>
+      <a class="btn" href="#raster">Raster erstellen</a>
+    </div>
+    <a class="card tall" href="#raster" aria-label="Stil 12-Monate-Raster öffnen"><canvas id="demo-g" width="540" height="960"></canvas></a>
+    <button class="quiet next" data-to="part-p">Weiter: Polaroid-Stapel</button>
+  </section>
+  <section class="part r" id="part-p">
+    <a class="card tall" href="#polaroid" aria-label="Stil Polaroid-Stapel öffnen"><canvas id="demo-p" width="540" height="960"></canvas></a>
+    <div>
+      <h2>Polaroid-Stapel</h2>
+      <p>Deine Fotos fallen mit weißem Rahmen nacheinander auf einen Stapel. Gut für Abende mit Freunden und ruhigere Momente.</p>
+      <p>Am besten mit 8 bis 10 Fotos, Hochformat, rund 8 Sekunden.</p>
+      <a class="btn" href="#polaroid">Stapel erstellen</a>
+    </div>
+    <button class="quiet next" data-to="part-f">Weiter: Filmstreifen</button>
+  </section>
+  <section class="part l" id="part-f">
+    <div>
+      <h2>Filmstreifen</h2>
+      <p>Deine Fotos laufen als Filmrolle durchs Bild und bleiben jeweils kurz stehen. Gut für analoge und körnige Fotos.</p>
+      <p>Am besten mit 8 bis 12 Fotos, Hochformat, rund 9 Sekunden.</p>
+      <a class="btn" href="#film">Filmstreifen erstellen</a>
+    </div>
+    <a class="card tall" href="#film" aria-label="Stil Filmstreifen öffnen"><canvas id="demo-f" width="540" height="960"></canvas></a>
+    <button class="quiet next" data-to="part-s">Weiter: Scrapbook</button>
+  </section>
+  <section class="part r" id="part-s">
+    <a class="card tall" href="#scrapbook" aria-label="Stil Scrapbook öffnen"><canvas id="demo-s" width="540" height="960"></canvas></a>
+    <div>
+      <h2>Scrapbook</h2>
+      <p>Deine Fotos landen mit gerissenem Papierrand und Klebeband auf einer Heftseite und wackeln wie in einem Stop-Motion-Film.</p>
+      <p>Am besten mit 6 bis 12 Fotos, Hochformat, 5 bis 9 Sekunden. Nach je 6 Fotos beginnt eine neue Seite.</p>
+      <a class="btn" href="#scrapbook">Scrapbook erstellen</a>
     </div>
   </section>
 </main>
@@ -127,26 +169,29 @@ footer a:focus-visible{outline-color:#fff}
 <main id="editor" hidden>
   <section class="work">
     <a class="back" href="#start">Zurück zur Auswahl</a>
-    <h1>Deine Fotos</h1>
+    <h1 id="style"></h1>
     <label class="drop" id="drop"><b>Fotos hinzufügen</b><span>Auswählen oder hierher ziehen</span>
       <input type="file" id="file" accept="image/*" multiple></label>
     <div class="row"><span id="status" role="status"></span>
       <span><button class="quiet" id="undo" hidden>Rückgängig</button><button class="quiet" id="clear" hidden>Alle entfernen</button></span></div>
     <ul id="list"></ul>
-    <fieldset class="z"><legend>Text im Video</legend>
+    <fieldset data-for="z"><legend>Text im Video</legend>
       <div class="texts"><label>Links<input id="left" maxlength="24" autocomplete="off"></label><label>Rechts<input id="right" maxlength="24" autocomplete="off"></label></div>
     </fieldset>
-    <fieldset class="z"><legend>Format</legend>
+    <fieldset data-for="z"><legend>Format</legend>
       <div class="seg" id="format"><button data-f="wide">Querformat 16:9</button><button data-f="tall">Hochformat 9:16</button></div>
     </fieldset>
-    <fieldset class="m"><legend>Hintergrund</legend>
+    <fieldset data-for="g"><legend>Monatsnamen</legend>
+      <div class="seg" id="months"><button data-l="de">Deutsch</button><button data-l="en">Englisch</button><button data-l="">Keine</button></div>
+    </fieldset>
+    <fieldset data-for="mgpfs"><legend>Hintergrund</legend>
       <div id="colors"></div>
       <label class="own" style="margin-top:12px"><input type="color" id="color" value="#fcf003">Eigene Farbe</label>
     </fieldset>
     <fieldset><label for="speed">Tempo: <output id="speedOut"></output></label>
       <input type="range" id="speed" min="2" max="30">
       <div class="ends"><span>Schnell</span><span>Langsam</span></div>
-      <button class="quiet" id="reset" style="margin-left:-12px">Wie im Beispielvideo</button>
+      <button class="quiet" id="reset" style="margin-left:-12px"></button>
     </fieldset>
     <p style="max-width:60ch">Deine Fotos bleiben auf diesem Gerät und werden nicht hochgeladen. Das Video hat keinen Ton, den Sound wählst du beim Posten in TikTok oder Instagram.</p>
   </section>
@@ -166,7 +211,7 @@ footer a:focus-visible{outline-color:#fff}
 {
 const $ = id => document.getElementById(id);
 const FPS = 30, TARGET = 10 * FPS;
-const YELLOW = '#fcf003', COLORS = [[YELLOW,'Gelb'],['#ff4d97','Pink'],['#ff5a1f','Orange'],['#7cc6ff','Hellblau'],['#c9a7ff','Flieder'],['#ffffff','Weiß'],['#111111','Schwarz']];
+const YELLOW = '#fcf003', COLORS = [[YELLOW,'Gelb'],['#ff4d97','Pink'],['#ff5a1f','Orange'],['#7cc6ff','Hellblau'],['#2f56c9','Blau'],['#c9a7ff','Flieder'],['#ffffff','Weiß'],['#fff7dc','Creme'],['#111111','Schwarz']];
 
 /* ---------- Zeitplan: ganze Durchläufe, zusammen etwa 10 Sekunden ---------- */
 const timing = (n, hold) => { const loops = Math.max(1, Math.round(TARGET / (n * hold))); return {loops, frames: loops * n * hold}; };
@@ -221,6 +266,79 @@ function paintZoom(cv, set, step, left, right, big = {}) {
   c.textAlign = 'left'; c.fillText(left, w * .0755, h / 2, w * .4); c.textAlign = 'right'; c.fillText(right, w * .9245, h / 2, w * .4);
 }
 
+/* ---------- Raster, Polaroid, Filmstreifen, Scrapbook ----------
+   Gezeichnet wird auf einer Fläche von 360 x 640. f: Bildnummer im Video, h: Bilder pro Foto.
+   Das erste Foto ist immer schon im ersten Bild zu sehen, damit das Titelbild beim Posten nicht leer ist. */
+const VW = 360, VH = 640;
+const rnd = i => { const v = Math.sin(i * 127.1 + 3) * 43758.5; return v - Math.floor(v); };
+const ease = t => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
+const MONTHS = {de: ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'], en: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
+
+const IN = 10;                                           // so viele Bilder dauert das Auftauchen
+function paintGrid(c, imgs, f, h, opt) {
+  for (let i = 0; i < 12; i++) {
+    const x = 9 + i % 3 * 116, y = 9 + Math.floor(i / 3) * 157, w = 110, t = 151;
+    c.fillStyle = '#8883'; c.fillRect(x, y, w, t);
+    const e = ease((f + IN - i * h) / IN);
+    if (imgs[i] && e > 0) { const k = .6 + .4 * e; cover(c, imgs[i], x + w / 2 * (1 - k), y + t / 2 * (1 - k), w * k, t * k); }
+    const m = MONTHS[opt.months]?.[i];
+    if (m) { c.fillStyle = '#19070f'; c.fillRect(x, y + t - 24, 42, 24); c.fillStyle = '#fff'; c.font = '800 15px Gabarito,"Trebuchet MS",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(m, x + 21, y + t - 11); }
+  }
+}
+const DROP = 14;
+function paintPolaroid(c, imgs, f, h) {
+  imgs.forEach((img, i) => {
+    const e = ease((f + DROP - i * h) / DROP); if (e <= 0) return;
+    c.save(); c.translate(VW / 2 + ((i * .382 + .35) % 1 - .5) * 84, VH / 2 + ((i * .618 + .5) % 1 - .5) * 230 - (1 - e) * 620); c.rotate((rnd(i + 40) - .5) * .44 + (1 - e) * .5);
+    c.fillStyle = '#0003'; c.fillRect(-112, -132, 236, 284); c.fillStyle = '#fff'; c.fillRect(-118, -140, 236, 284);
+    cover(c, img, -105, -127, 210, 222); c.restore();
+  });
+}
+function paintFilm(c, imgs, f, h) {
+  const k = f / h, t = Math.max(0, (k % 1 - .55) / .45), pos = Math.floor(k) + t * t * (3 - 2 * t), H = 232;
+  c.fillStyle = '#120a0d'; c.fillRect(28, 0, 304, VH);
+  for (let n = Math.floor(pos) - 1; n <= Math.floor(pos) + 3; n++) {
+    const y = VH / 2 - H / 2 + (n - pos) * H; cover(c, imgs[(n % imgs.length + imgs.length) % imgs.length], 68, y + 7, 224, H - 14);
+    c.fillStyle = '#fff'; for (let j = 0; j < 6; j++) for (const x of [40, 304]) { c.beginPath(); c.roundRect(x, y + (j + .5) * H / 6 - 9, 16, 18, 3); c.fill(); }
+  }
+}
+/* Scrapbook: höchstens 6 Fotos pro Seite, möglichst gleich verteilt */
+const TURN = 45, TICK = 5;
+function pages(n) { const k = Math.ceil(n / 6), out = []; let i = 0; for (let p = 0; p < k; p++) { const c = Math.ceil((n - i) / (k - p)); out.push([i, c]); i += c; } return out; }
+const scrapFrames = (n, h) => pages(n).reduce((a, [, c]) => a + c * h + TURN, 0);
+function paintScrap(c, imgs, f, h) {
+  let from = 0, count = 0;
+  for ([from, count] of pages(imgs.length)) { const len = count * h + TURN; if (f < len) break; f -= len; }
+  c.fillStyle = '#19a7ff40'; for (let y = 20; y < VH; y += 24) c.fillRect(0, y, VW, 1.5);
+  const q = Math.floor(f / TICK), cols = count < 3 ? 1 : 2, rows = Math.ceil(count / cols), cw = (VW - 24) / cols, ch = (VH - 32) / rows;
+  for (let j = 0; j < count; j++) {
+    const age = f - j * h; if (age < 0) break;
+    const i = from + j, img = imgs[i], alone = cols === 2 && j === count - 1 && count % 2, asp = Math.min(1.12, Math.max(.7, img.width / img.height)),   // sehr breite und sehr schmale Fotos leicht beschneiden
+      w = Math.min(cw * (cols === 1 ? .86 : 1.04), (ch - 14) * asp) * (alone ? 1.12 : 1), t = w / asp;
+    const wob = rnd(q * 3 + i) - .5, pop = age < TICK && j ? 1.12 : 1;
+    c.save(); c.translate(alone ? VW / 2 : 12 + cw * (j % cols + .5) + wob * 3, 18 + ch * (Math.floor(j / cols) + .5) - wob * 3);
+    c.rotate((rnd(i + 7) - .5) * .2 + wob * .03); c.scale(pop, pop);
+    const torn = () => { c.beginPath(); for (let a = 0; a < 36; a++) { const s = Math.floor(a / 9), v = a % 9 / 9, g = 4 + rnd(i * 41 + a) * 6, X = w / 2 + g, Y = t / 2 + g; c.lineTo(...[[-X + 2 * X * v, -Y], [X, -Y + 2 * Y * v], [X - 2 * X * v, Y], [-X, Y - 2 * Y * v]][s]); } c.closePath(); c.fill(); };
+    c.translate(4, 5); c.fillStyle = '#0003'; torn(); c.translate(-4, -5); c.fillStyle = '#fff'; torn();
+    cover(c, img, -w / 2, -t / 2, w, t);
+    c.rotate(-.1); c.fillStyle = i % 2 ? '#ff4d97cc' : '#fcf003cc'; c.fillRect(-32, -t / 2 - 15, 64, 22); c.restore();
+  }
+}
+
+/* Alle Stile: hold = Bilder pro Foto (bzw. pro Schritt), frames = Länge des Videos */
+const STYLES = {
+  m: {hash: '#editor', name: 'Moodboard', file: 'moodboard-video', hold: 10, min: 4, max: 30, color: YELLOW, ref: 10, frames: (n, h) => timing(n, h).frames},
+  z: {hash: '#zoom', name: 'Jahresrückblick', file: 'jahresrueckblick', hold: 5, min: 2, max: 15, ref: 12, frames: (n, h) => zoomSteps(n) * h},
+  g: {hash: '#raster', name: '12-Monate-Raster', file: '12-monate', hold: 12, min: 4, max: 30, color: '#ffffff', ref: 12, demo: 12, paint: paintGrid, max12: true, frames: (n, h) => (Math.min(n, 12) - 1) * h + 75},
+  p: {hash: '#polaroid', name: 'Polaroid-Stapel', file: 'polaroid', hold: 20, min: 8, max: 45, color: '#2f56c9', ref: 9, demo: 9, paint: paintPolaroid, frames: (n, h) => (n - 1) * h + 70},
+  f: {hash: '#film', name: 'Filmstreifen', file: 'filmstreifen', hold: 27, min: 14, max: 60, color: '#ff4d97', ref: 10, demo: 8, paint: paintFilm, frames: (n, h) => n * h},
+  s: {hash: '#scrapbook', name: 'Scrapbook', file: 'scrapbook', hold: 15, min: 6, max: 40, color: '#ffd84a', ref: 6, demo: 6, paint: paintScrap, frames: scrapFrames}
+};
+function paintStyle(cv, kind, imgs, f, h, bg, opt) {
+  const c = cv.getContext('2d'); c.fillStyle = bg; c.fillRect(0, 0, cv.width, cv.height); c.imageSmoothingQuality = 'high';
+  c.save(); c.scale(cv.width / VW, cv.height / VH); STYLES[kind].paint(c, imgs, f, h, opt); c.restore();
+}
+
 /* ---------- Gezeichnete Beispielbilder ---------- */
 const dots = (n, w, h, f) => Array.from({length: n}, (_, i) => f((i * 73.7) % w, (i * 41.3 + (i % 7) * 19) % h, i)).join('');
 const CON = ['#ff2e88','#fcf003','#19a7ff','#ff6a1f','#fff','#8b5cf6'];
@@ -244,18 +362,20 @@ const SCENES = [
  `<rect width="640" height="360" fill="#2f9fe0"/><rect y="150" width="640" height="90" fill="#0f6fae"/><path d="M0 235Q320 200 640 240V360H0Z" fill="#ffe0a3"/><path d="M390 325V160" stroke="#fff" stroke-width="9"/><path d="M270 175Q390 40 510 175Z" fill="#ff2e88"/><path d="M340 175Q350 80 390 107Q430 80 440 175Z" fill="#fff"/><rect x="130" y="290" width="170" height="34" rx="6" fill="#ff2e88"/>`,
  `<rect width="640" height="360" fill="#7d0f26"/><path d="M0 0H640V60Q560 110 480 60 400 110 320 60 240 110 160 60 80 110 0 60Z" fill="#c21f3d"/><path d="M0 40Q90 200 30 360H0ZM640 40Q550 200 610 360H640Z" fill="#c21f3d"/><path d="M320 40V120" stroke="#ffd84a" stroke-width="6"/><path d="M225 120H415L370 175H270Z" fill="#ffd84a"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${240+i*32}" cy="112" r="10" fill="#fff6d0"/>`).join('')}<rect x="90" y="300" width="460" height="60" fill="#43182b"/>`
 ].map(a => [640, 360, a]);
-const drawn = a => a.map(([w, h, s]) => { const i = new Image(w * 2, h * 2);
-  i.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w*2}" height="${h*2}" viewBox="0 0 ${w} ${h}">${s}</svg>`); return i; });
-const samples = drawn(ART), scenes = drawn(SCENES).map(img => ({img}));
+const drawn = a => a.map(([w, h, s]) => { const cv = document.createElement('canvas'), i = new Image(); cv.width = w * 2; cv.height = h * 2;
+  i.onload = () => { cv.getContext('2d').drawImage(i, 0, 0, cv.width, cv.height); redraw(); };
+  i.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w*2}" height="${h*2}" viewBox="0 0 ${w} ${h}">${s}</svg>`); return cv; });
+const samples = drawn(ART), scenes = drawn(SCENES).map(img => ({img})), mixed = [...scenes.map(p => p.img), ...samples];
 
 /* ---------- Zustand ---------- */
-let photos = [], nextId = 1, color = YELLOW, trash = null, finished = null, busy = false;
-let view = 'home', placing = null;                       // view: home | m (Moodboard) | z (Jahresrückblick), placing: Foto, dessen Kachel verschoben wird
-const hold = {m: 10, z: 5}, zoom = {left: 'my 2026', right: 'in pictures', format: 'wide'};
+let photos = [], nextId = 1, trash = null, finished = null, busy = false;
+let view = 'home', placing = null;                       // view: home oder ein Schlüssel aus STYLES, placing: Foto, dessen Kachel verschoben wird
+const each = k => Object.fromEntries(Object.entries(STYLES).map(([i, s]) => [i, s[k]]));
+const hold = each('hold'), colors = each('color'), grid = {months: 'de'}, zoom = {left: 'my 2026', right: 'in pictures', format: 'wide'};
 const isZ = () => view === 'z';
 const size = () => isZ() && zoom.format === 'wide' ? [1920, 1080] : [1080, 1920];
 const need = () => isZ() ? 2 : 1;
-const length = n => isZ() ? zoomSteps(n) * hold.z : timing(n, hold.m).frames;
+const length = n => STYLES[view].frames(n, hold[view]);
 let playing = !matchMedia('(prefers-reduced-motion:reduce)').matches, clock = 0, last = 0;
 
 /* ---------- Speicher auf diesem Gerät (darf fehlen) ---------- */
@@ -263,11 +383,11 @@ const store = new Promise(ok => { try { const r = indexedDB.open('moodboard-vide
   r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch { ok(null); } });
 let timer;
 const remember = () => { clearTimeout(timer); timer = setTimeout(async () => { const d = await store;
-  try { d?.transaction('s', 'readwrite').objectStore('s').put({color, hold: hold.m, holdZ: hold.z, zoom: {...zoom}, photos: photos.map(p => p.blob), spots: photos.map(p => p.spot || null)}, 'project'); } catch {} }, 300); };
+  try { d?.transaction('s', 'readwrite').objectStore('s').put({holds: {...hold}, colors: {...colors}, grid: {...grid}, zoom: {...zoom}, photos: photos.map(p => p.blob), spots: photos.map(p => p.spot || null)}, 'project'); } catch {} }, 300); };
 async function restore() { const d = await store; if (!d) return;
   const v = await new Promise(ok => { try { const r = d.transaction('s').objectStore('s').get('project'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(); } catch { ok(); } });
   if (!v) return;
-  color = v.color || YELLOW; hold.m = v.hold || 10; hold.z = v.holdZ || 5; Object.assign(zoom, v.zoom);
+  Object.assign(hold, v.hold && {m: v.hold}, v.holdZ && {z: v.holdZ}, v.holds); Object.assign(colors, v.color && {m: v.color}, v.colors); Object.assign(zoom, v.zoom); Object.assign(grid, v.grid);
   const old = [];
   for (const [i, b] of (v.photos || []).entries()) try { old.push({...await load(b, b), spot: v.spots?.[i] || null}); } catch {}
   photos = [...old, ...photos]; changed(false); }
@@ -306,27 +426,31 @@ function tile(p) {
   return li;
 }
 function changed(save = true) {
-  finished = null;
+  finished = null; if (view === 'home') { redraw(); if (save) remember(); return; }
+  const S = STYLES[view], h0 = hold[view], color = colors[view];
   if (!isZ() || photos.indexOf(placing) < 1) placing = null;
   const n = photos.length, set = photos.map(tile), z = isZ();
   [...$('list').children].forEach(li => set.includes(li) || li.remove());
   set.forEach((li, i) => { if ($('list').children[i] !== li) $('list').insertBefore(li, $('list').children[i] || null);
     li.children[1].ariaLabel = `Foto ${i + 1} verschieben, mit Pfeiltasten`; li.children[2].ariaLabel = `Foto ${i + 1} entfernen`;
     const b = li.children[3]; b.hidden = !isZ() || !i; b.ariaPressed = String(photos[i] === placing); b.ariaLabel = `Position des kleinen Bildes in Foto ${i + 1} ändern`; });
-  $('status').textContent = n ? `${n} ${n === 1 ? 'Foto' : 'Fotos'}. Zum Sortieren ziehen.` : `Noch keine Fotos. Im Vorbild sind es ${z ? 12 : 10}.`;
+  $('status').textContent = n ? `${n} ${n === 1 ? 'Foto' : 'Fotos'}. Zum Sortieren ziehen.` : `Noch keine Fotos. Gut passen etwa ${S.ref}.`;
   $('undo').hidden = !trash; $('clear').hidden = !n;
-  document.querySelectorAll('.z').forEach(e => e.hidden = !z); document.querySelectorAll('.m').forEach(e => e.hidden = z);
-  $('color').value = color; $('speed').min = z ? 2 : 4; $('speed').max = z ? 15 : 30; $('speed').value = hold[z ? 'z' : 'm'];
+  document.querySelectorAll('[data-for]').forEach(e => e.hidden = !e.dataset.for.includes(view));
+  $('style').textContent = S.name; $('reset').textContent = 'mz'.includes(view) ? 'Wie im Beispielvideo' : 'Zurücksetzen';
+  $('months').querySelectorAll('button').forEach(b => b.ariaPressed = String(b.dataset.l === grid.months));
+  if (color) $('color').value = color; $('speed').min = S.min; $('speed').max = S.max; $('speed').value = h0;
   if ($('left').value !== zoom.left) $('left').value = zoom.left; if ($('right').value !== zoom.right) $('right').value = zoom.right;
   const num = (v, d) => v.toLocaleString('de', {maximumFractionDigits: d});
-  $('speedOut').textContent = z ? `${num(hold.z / FPS, 2)} Sekunden pro Schritt, 8 Schritte pro Foto` : `${num(hold.m / FPS, 2)} Sekunden pro Foto`;
+  $('speedOut').textContent = z ? `${num(h0 / FPS, 2)} Sekunden pro Schritt, 8 Schritte pro Foto` : `${num(h0 / FPS, 2)} Sekunden pro Foto`;
   $('colors').querySelectorAll('button').forEach(b => b.ariaPressed = String(b.dataset.c === color));
   $('format').querySelectorAll('button').forEach(b => b.ariaPressed = String(b.dataset.f === zoom.format));
   const [w, h] = size(), pv = $('preview'); pv.classList.toggle('wide', w > h); pv.classList.toggle('place', !!placing);
   if (pv.width !== w / 1.5) { pv.width = w / 1.5; pv.height = h / 1.5; }
-  const sec = num(length(n || 1) / FPS, 1), loops = z ? 0 : timing(n || 1, hold.m).loops;
+  const sec = num(length(n || 1) / FPS, 1), loops = view === 'm' ? timing(n || 1, h0).loops : 0;
   $('info').textContent = placing ? 'Zieh das kleine Bild an die Stelle, an der es gut passt.' : !n ? 'Beispielbilder. Füg deine Fotos hinzu, dann erscheinen sie hier.'
-    : n < need() ? 'Für diesen Stil brauchst du mindestens 2 Fotos.' : z ? `${sec} Sekunden` : `${sec} Sekunden, ${loops === 1 ? 'ein Durchlauf' : loops + ' Durchläufe'}`;
+    : n < need() ? 'Für diesen Stil brauchst du mindestens 2 Fotos.' : S.max12 && n < 12 ? `${sec} Sekunden. Für alle 12 Monate ${n === 11 ? 'fehlt noch 1 Foto' : `fehlen noch ${12 - n} Fotos`}.` : S.max12 && n > 12 ? `${sec} Sekunden. Nur die ersten 12 Fotos kommen ins Video.`
+    : !loops ? `${sec} Sekunden` : `${sec} Sekunden, ${loops === 1 ? 'ein Durchlauf' : loops + ' Durchläufe'}`;
   $('save').disabled = busy || n < need(); if (!busy) $('msg').textContent = '';
   redraw();
   if (save) remember();
@@ -335,25 +459,30 @@ const move = (from, to) => { if (to < 0 || to >= photos.length || from === to) r
 const at = li => photos.findIndex(p => p.li === li);
 
 /* ---------- Vorschau ---------- */
-const loaded = i => !(i instanceof Image) || (i.complete && i.naturalWidth);
 const sceneSet = () => photos.length ? photos.map(p => ({img: p.cv, spot: p.spot})) : scenes;
+const demos = Object.keys(STYLES).map(k => [$('demo-' + k), k]);
 function show(cv, kind, f, sample) {
+  const S = STYLES[kind], h = sample ? S.hold : hold[kind], bg = sample ? S.color : colors[kind], own = !sample && photos.length;
+  const once = (key, fn) => { if (cv.key !== key) { cv.key = key; fn(); } };
   if (kind === 'z') {
-    const set = sample ? scenes : sceneSet(), ready = set.every(p => loaded(p.img)), h = sample ? 5 : hold.z;
-    const step = !sample && placing ? photos.indexOf(placing) * ZSTEPS : Math.floor(f / h) % zoomSteps(set.length), key = `z${step}${ready}`;
-    if (cv.key !== key && ready) { cv.key = key; paintZoom(cv, set, step, sample ? 'my 2026' : zoom.left, sample ? 'in pictures' : zoom.right); }
+    const set = sample ? scenes : sceneSet(), step = !sample && placing ? photos.indexOf(placing) * ZSTEPS : Math.floor(f / h) % zoomSteps(set.length);
+    once(step, () => paintZoom(cv, set, step, sample ? 'my 2026' : zoom.left, sample ? 'in pictures' : zoom.right));
+  } else if (kind === 'm') {
+    const imgs = own ? photos.map(p => p.cv) : samples, i = indexAt(f, imgs.length, h);
+    once(i, () => paint(cv, imgs[i], bg));
   } else {
-    const imgs = sample || !photos.length ? samples : photos.map(p => p.cv), i = indexAt(f, imgs.length, sample ? 10 : hold.m), ready = loaded(imgs[i]), key = `m${i}${ready}`;
-    if (cv.key !== key) { cv.key = key; paint(cv, ready ? imgs[i] : null, sample ? YELLOW : color); }
+    const imgs = own ? photos.map(p => p.cv) : mixed.slice(0, S.demo), k = f % S.frames(imgs.length, h);
+    once(k, () => paintStyle(cv, kind, imgs, k, h, bg, sample ? {months: 'de'} : grid));
   }
 }
 function tick(now) {
   if (playing) clock += Math.min(now - last, 100); last = now;
   const f = Math.floor(clock / 1000 * FPS);
-  if (view === 'home') { show($('demo'), 'm', f, true); show($('demo2'), 'z', f, true); } else show($('preview'), view, f);
+  if (view === 'home') { for (const [cv, k] of demos) { const b = cv.getBoundingClientRect(); if (b.bottom > 0 && b.top < innerHeight) show(cv, k, f, true); } }
+  else show($('preview'), view, f);
   requestAnimationFrame(tick);
 }
-const redraw = () => ['demo', 'demo2', 'preview'].forEach(i => $(i).key = null);
+const redraw = () => [...demos.map(d => d[0]), $('preview')].forEach(c => c.key = null);
 const setPlay = v => { if (v && placing) { placing = null; changed(false); } playing = v; $('play').textContent = v ? 'Pause' : 'Abspielen'; };
 
 /* ---------- Video erstellen ---------- */
@@ -365,9 +494,9 @@ async function encode(onProgress) {
     try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) { pick = {cfg, name}; break; } } catch {}
   }
   if (!pick) throw {code: 'nocodec'};
-  const list = [...photos], imgs = list.map(p => p.cv), set = sceneSet(), bg = color, h = hold[z ? 'z' : 'm'], frames = length(list.length), {left, right} = zoom;
+  const list = [...photos], imgs = list.map(p => p.cv), set = sceneSet(), kind = view, bg = colors[kind], h = hold[kind], opt = {...grid}, frames = length(list.length), {left, right} = zoom;
   const big = {};   // nur die zwei gerade sichtbaren Fotos in voller Größe halten
-  if (z) await document.fonts.load('40px Outfit').catch(() => {});
+  await document.fonts.load(z ? '40px Outfit' : '800 15px Gabarito').catch(() => {});
   const target = new Mp4Muxer.ArrayBufferTarget();
   const mux = new Mp4Muxer.Muxer({target, video: {codec: pick.name, width: W, height: H, frameRate: FPS}, fastStart: 'in-memory'});
   let fail; const enc = new VideoEncoder({output: (c, m) => mux.addVideoChunk(c, m), error: e => fail = e});
@@ -377,13 +506,14 @@ async function encode(onProgress) {
   try {
     for (let k = 0; k < frames; k++) {
       if (fail) throw fail;
-      const i = z ? Math.floor(k / h) : indexAt(k, imgs.length, h);
+      const i = z ? Math.floor(k / h) : kind === 'm' ? indexAt(k, imgs.length, h) : k;
       if (i !== was && z) {
         const {outer} = zoomAt(i, list.length);
         for (const o in big) if (o < outer - 1) { big[o].close(); delete big[o]; }
         for (const o of [outer - 1, outer]) if (o >= 0) big[o] ||= await createImageBitmap(list[o].blob);
         paintZoom(cv, set, i, left, right, big);
-      } else if (i !== was) paint(cv, imgs[i], bg);
+      } else if (i !== was && kind === 'm') paint(cv, imgs[i], bg);
+      else if (i !== was) paintStyle(cv, kind, imgs, k, h, bg, opt);
       was = i;
       const vf = new VideoFrame(cv, {timestamp: Math.round(k * 1e6 / FPS), duration: Math.round(1e6 / FPS)});
       enc.encode(vf, {keyFrame: k % FPS === 0}); vf.close();
@@ -393,11 +523,10 @@ async function encode(onProgress) {
     await enc.flush(); if (fail) throw fail;
   } finally { if (enc.state !== 'closed') enc.close(); Object.values(big).forEach(b => b.close()); }
   mux.finalize();
-  return {blob: new Blob([target.buffer], {type: 'video/mp4'}), avc: pick.name === 'avc'};
+  return {blob: new Blob([target.buffer], {type: 'video/mp4'}), avc: pick.name === 'avc', filename: STYLES[kind].file + '.mp4'};
 }
 const hosted = self.claude?.use ? claude.use('downloads') : null;
-async function deliver(blob) {
-  const filename = isZ() ? 'jahresrueckblick.mp4' : 'moodboard-video.mp4';
+async function deliver({blob, filename}) {
   if (hosted) { const d = await hosted; if (!d) throw {code: 'unavailable'}; await d.save({filename, data: blob}); return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
@@ -422,7 +551,7 @@ async function save() {
       if (finished === mark) finished = out;
     }
     $('bar').hidden = true; $('msg').textContent = 'Video ist fertig';
-    await deliver(out.blob);
+    await deliver(out);
     text = out.avc ? 'Gespeichert. Den Sound wählst du beim Posten.' : 'Gespeichert, aber im Format VP9. Falls die App es ablehnt, erstelle das Video in Chrome, Edge oder Safari.';
   } catch (e) {
     if (finished && !finished.blob) finished = null;
@@ -433,13 +562,14 @@ async function save() {
 
 /* ---------- Bedienung ---------- */
 $('colors').innerHTML = COLORS.map(([c, n]) => `<button data-c="${c}" aria-label="${n}" title="${n}" style="background:${c}"></button>`).join('');
-$('colors').onclick = e => { const c = e.target.dataset.c; if (c) { color = c; changed(); } };
-$('color').oninput = e => { color = e.target.value; changed(); };
-$('speed').oninput = e => { hold[isZ() ? 'z' : 'm'] = +e.target.value; changed(); };
-$('reset').onclick = () => { if (isZ()) hold.z = 5; else { hold.m = 10; color = YELLOW; } changed(); };
+$('colors').onclick = e => { const c = e.target.dataset.c; if (c) { colors[view] = c; changed(); } };
+$('color').oninput = e => { colors[view] = e.target.value; changed(); };
+$('speed').oninput = e => { hold[view] = +e.target.value; changed(); };
+$('reset').onclick = () => { hold[view] = STYLES[view].hold; colors[view] = STYLES[view].color; changed(); };
 $('left').oninput = e => { zoom.left = e.target.value; changed(); };
 $('right').oninput = e => { zoom.right = e.target.value; changed(); };
 $('format').onclick = e => { const f = e.target.dataset.f; if (f) { zoom.format = f; changed(); } };
+$('months').onclick = e => { const l = e.target.dataset.l; if (l !== undefined) { grid.months = l; changed(); } };
 $('file').onchange = e => { add(e.target.files); e.target.value = ''; };
 $('play').onclick = () => setPlay(!playing);
 /* Kachel in der Vorschau verschieben: per Zeiger oder Pfeiltasten */
@@ -476,11 +606,11 @@ addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add(
 addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
 addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('over');
   if (e.dataTransfer.files.length) { if (view === 'home') location.hash = 'editor'; add(e.dataTransfer.files); } });
-const route = () => { const from = view; view = {'#editor': 'm', '#zoom': 'z'}[location.hash] || 'home'; $('home').hidden = view !== 'home'; $('editor').hidden = view === 'home'; clock = 0; changed(false);
-  if (view === 'home' && from === 'z') $('part-z').scrollIntoView(); else scrollTo(0, 0); };
-$('next').onclick = () => $('part-z').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+const route = () => { const from = view; view = Object.keys(STYLES).find(k => STYLES[k].hash === location.hash) || 'home'; $('home').hidden = view !== 'home'; $('editor').hidden = view === 'home'; clock = 0; changed(false);
+  if (view === 'home' && from !== 'home') $('part-' + from).scrollIntoView(); else scrollTo(0, 0); };
+document.querySelectorAll('.next').forEach(b => b.onclick = () => $(b.dataset.to).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}));
 addEventListener('hashchange', route);
-route(); setPlay(playing); document.fonts.load('40px Outfit').then(redraw, () => {}); queue = queue.then(restore); requestAnimationFrame(tick);
+route(); setPlay(playing); Promise.all(['40px Outfit', '800 15px Gabarito'].map(f => document.fonts.load(f))).then(redraw, () => {}); queue = queue.then(restore); requestAnimationFrame(tick);
 }
 </script>
 </body>
