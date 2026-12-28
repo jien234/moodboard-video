@@ -1,6 +1,6 @@
 # moodboard-video
 
-Website, die aus eigenen Fotos und Videoclips kurze Videos (MP4, ohne Ton) erstellt. Es gibt sechs Stile:
+Website, die aus eigenen Fotos und Videoclips kurze Videos (MP4, ohne Ton) erstellt. Die Stile:
 
 - **Moodboard:** schnelle Schnitte auf farbigem Hintergrund, 9:16
 - **Jahresrückblick:** jedes Foto schrumpft in das nächste hinein, mit eigenem Text, 16:9 oder 9:16
