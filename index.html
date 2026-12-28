@@ -460,11 +460,11 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 const isVideo = f => /^video\//.test(f.type) || (!f.type && /\.(mp4|mov|m4v|webm)$/i.test(f.name || ''));
 let bunny;                                                // Videoleser erst laden, wenn ein Video dazukommt
 const getBunny = () => bunny ||= new Promise((ok, no) => { const t = document.createElement('script'); t.src = 'lib/mediabunny.min.js'; t.onload = () => ok(Mediabunny); t.onerror = () => { bunny = null; no({code: 'loader'}); }; document.head.append(t); });
-async function openClip(blob, max) {
+async function openClip(blob, max, area) {
   const B = await getBunny(), input = new B.Input({source: new B.BlobSource(blob), formats: B.ALL_FORMATS});
   try {
     const track = await input.getPrimaryVideoTrack(); if (!track || !await track.canDecode()) throw {code: 'codec'};
-    const w = await track.getDisplayWidth(), h = await track.getDisplayHeight(), k = Math.min(1, max / Math.max(w, h));
+    const w = await track.getDisplayWidth(), h = await track.getDisplayHeight(), k = Math.min(1, max / Math.max(w, h), fitTo(w, h, area));
     const first = await track.getFirstTimestamp(), dur = await track.computeDuration() - first;
     return {input, first, dur: Math.max(dur, 1 / FPS), sink: new B.CanvasSink(track, {width: Math.round(w * k), height: Math.round(h * k), fit: 'fill', poolSize: 1})};
   } catch (e) { input.dispose(); throw e; }
@@ -576,7 +576,7 @@ function tick(now) {
   if (playing) clock += Math.min(now - last, 100); last = now;
   const f = Math.floor(clock / 1000 * FPS);
   if (view === 'home') { for (const [cv, k] of demos) { const b = cv.getBoundingClientRect(); if (b.bottom > 0 && b.top < innerHeight) show(cv, k, f, true); } }
-  else if (!$('adjust').open) show($('preview'), view, f);
+  else if (!$('adjust').open && !busy) show($('preview'), view, f);
   requestAnimationFrame(tick);
 }
 const redraw = () => [...demos.map(d => d[0]), $('preview')].forEach(c => c.key = null);
@@ -617,6 +617,9 @@ const aim = (x, y) => { editing.focus = [x, y].map(v => Math.min(1, Math.max(0, 
 const setPlay = v => { if (v && placing) { placing = null; changed(false); } playing = v; $('play').textContent = v ? 'Pause' : 'Abspielen'; };
 
 /* ---------- Video erstellen ---------- */
+/* Größte Fläche in Videopixeln, die ein Bild in diesem Stil füllt. Kleiner rechnen spart am Handy viel Zeit. */
+const AREA = {g: [330, 453], p: [630, 666], f: [672, 654]};
+const fitTo = (w, h, area) => area ? Math.min(1, Math.max(area[0] / w, area[1] / h)) : 1;
 async function encode(onProgress) {
   if (!self.VideoEncoder) throw {code: 'nocodec'};
   const [W, H] = size(), z = isZ(); let pick;
@@ -625,7 +628,7 @@ async function encode(onProgress) {
     try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) { pick = {cfg, name}; break; } } catch {}
   }
   if (!pick) throw {code: 'nocodec'};
-  const list = [...photos], imgs = list.map(p => p.cv), set = sceneSet(), kind = view, bg = colors[kind], h = hold[kind], opt = {...grid, focus: list.map(p => p.focus)}, frames = length(list.length), {left, right} = zoom;
+  const list = [...photos], imgs = list.map(p => shrink(p.cv, Math.max(p.cv.width, p.cv.height) * fitTo(p.cv.width, p.cv.height, AREA[view]))), set = sceneSet(), kind = view, bg = colors[kind], h = hold[kind], opt = {...grid, focus: list.map(p => p.focus)}, frames = length(list.length), {left, right} = zoom;
   const big = {};   // nur die zwei gerade sichtbaren Fotos in voller Größe halten
   await document.fonts.load(z ? '40px Outfit' : '800 15px Gabarito').catch(() => {});
   const target = new Mp4Muxer.ArrayBufferTarget();
@@ -639,7 +642,7 @@ async function encode(onProgress) {
   const now = [...imgs];                                  // aktuelles Bild jedes Fotos oder Clips
   let was = -1;
   try {
-    for (const [i, t] of wants.entries()) if (t?.length) { const c = await openClip(list[i].blob, z ? 1920 : 1300); readers[i] = {input: c.input, it: c.sink.canvasesAtTimestamps(t.map(x => c.first + x))}; }
+    for (const [i, t] of wants.entries()) if (t?.length) { const c = await openClip(list[i].blob, z ? 1920 : 1300, AREA[kind]); readers[i] = {input: c.input, it: c.sink.canvasesAtTimestamps(t.map(x => c.first + x))}; }
     for (let k = 0; k < frames; k++) {
       if (fail) throw fail;
       let moved = false;
@@ -685,7 +688,7 @@ const ERR = {
 };
 async function save(asFile = false) {
   if (busy || photos.length < need()) return;
-  busy = true; $('save').disabled = true; $('msg').textContent = '';
+  busy = true; syncClips(null); $('save').disabled = true; $('msg').textContent = '';
   let text, awake;
   try {
     const had = !!finished?.blob; let out = finished;
