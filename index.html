@@ -53,6 +53,20 @@ canvas{display:block;max-width:100%}
 .card canvas{width:100%;height:auto}
 .tall{width:min(380px,40vw,calc((100vh - 168px)*.5625));min-width:210px}
 
+/* Zähler oben, Ideen unten: nur sichtbar, wenn die Google-Tabelle verbunden ist */
+#count{position:absolute;inset:0 0 auto;margin:0;max-width:none;padding:6px 16px;background:var(--ink);color:#fff;text-align:center;font-size:16px;z-index:1}
+#count b{color:var(--yellow);font-weight:800}
+#home:has(#count:not([hidden])) h1{top:46px}
+#ideas{padding:64px max(5vw,16px,calc((100vw - 1160px)/2));background:var(--pink)}
+#ideas h2{font-size:clamp(28px,4vw,40px)}
+#ideas p{max-width:52ch;margin:12px 0 0}
+#ideas form{display:grid;gap:14px;max-width:520px;margin-top:20px}
+#ideas label{font-weight:800}
+#ideas textarea,#ideas input{display:block;width:100%;margin-top:6px;padding:12px 14px;border:0;border-radius:12px;background:#fff;color:var(--ink);font:500 17px/1.4 Gabarito,"Trebuchet MS",sans-serif}
+#ideas textarea{min-height:110px;resize:vertical}
+#ideas .btn{justify-self:start}
+#ideas .trap{position:absolute;left:-9999px}
+
 /* Editor */
 #editor{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,42%)}
 .work{background:#fff;padding:20px clamp(16px,3vw,44px) 40px}
@@ -133,6 +147,7 @@ footer a:focus-visible{outline-color:#fff}
 <main id="home">
   <h1>Deine Fotos als Video</h1>
   <section class="part l" id="part-m">
+    <p id="count" hidden></p>
     <div>
       <h2>Moodboard</h2>
       <p>Deine Fotos wechseln im schnellen Takt auf einem farbigen Hintergrund. Gut für Outfits, Farben und Stimmungen.</p>
@@ -190,6 +205,18 @@ footer a:focus-visible{outline-color:#fff}
       <p>Am besten mit 6 bis 12 Fotos, Hochformat, 5 bis 9 Sekunden. Nach je 6 Fotos beginnt eine neue Seite.</p>
       <a class="btn" href="#scrapbook">Scrapbook erstellen</a>
     </div>
+  </section>
+  <section id="ideas" hidden>
+    <h2>Hast du eine Idee?</h2>
+    <p>Welchen Stil soll ich als Nächstes bauen? Schreib mir, was du dir wünschst.</p>
+    <form id="ideaForm">
+      <label>Deine Idee<textarea name="idee" maxlength="500" required></textarea></label>
+      <label>Dein Instaname (freiwillig)<input name="insta" maxlength="31" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@deinname"></label>
+      <label class="trap" aria-hidden="true">Bitte frei lassen<input name="webseite" tabindex="-1" autocomplete="off"></label>
+      <button class="btn" id="ideaSend">Abschicken</button>
+      <p id="ideaMsg" role="status" style="margin:0"></p>
+    </form>
+    <p style="font-size:15px">Deine Idee und dein Instaname werden in einer Google-Tabelle gespeichert, die nur Jien nutzt.</p>
   </section>
 </main>
 
@@ -722,8 +749,8 @@ async function save(asFile = false) {
     $('bar').hidden = true; $('msg').textContent = 'Video ist fertig';
     const sharing = phone && asFile !== true;
     if (sharing && !had) text = 'Fertig. Tippe auf „Teilen oder sichern“. Am iPhone wählst du dort „Video sichern“, dann liegt es in deinen Fotos.';
-    else if (sharing) { await navigator.share({files: [asShare(out)]}); text = 'Erledigt. Den Sound wählst du beim Posten.'; }
-    else { await deliver(out); text = 'ok'; }
+    else if (sharing) { await navigator.share({files: [asShare(out)]}); countVideo(out); text = 'Erledigt. Den Sound wählst du beim Posten.'; }
+    else { await deliver(out); countVideo(out); text = 'ok'; }
     if (text === 'ok') text = out.avc ? 'Gespeichert. Den Sound wählst du beim Posten.' : 'Gespeichert, aber im Format VP9. Falls die App es ablehnt, erstelle das Video in Chrome, Edge oder Safari.';
   } catch (e) {
     if (finished && !finished.blob) finished = null;
@@ -731,6 +758,22 @@ async function save(asFile = false) {
   }
   awake?.release().catch(() => {}); busy = false; label(); $('bar').hidden = true; $('bar').value = 0; $('save').disabled = photos.length < need(); $('msg').textContent = text;
 }
+
+/* ---------- Zähler und Ideen ----------
+   Adresse der Web-App aus google/Code.gs. Leer = beides ist ausgeblendet. */
+const BOARD = '';
+const ask = data => fetch(BOARD, data && {method: 'POST', keepalive: true, body: new URLSearchParams(data)}).then(r => r.json());
+const showCount = r => { if (!(r?.videos > 0)) return; $('count').innerHTML = `Schon <b>${Number(r.videos).toLocaleString('de')}</b> ${r.videos === 1 ? 'Video' : 'Videos'} erstellt`; $('count').hidden = false; };
+/* Jedes fertige Video zählt einmal, sobald es gespeichert oder geteilt wurde */
+const countVideo = out => { if (!BOARD || out.counted) return; out.counted = true; ask({art: 'video'}).then(showCount, () => {}); };
+if (BOARD) { $('ideas').hidden = false; ask().then(showCount, () => {}); }
+$('ideaForm').onsubmit = async e => {
+  e.preventDefault(); const f = e.target, data = Object.fromEntries(new FormData(f)); if (!data.idee.trim()) { $('ideaMsg').textContent = 'Schreib zuerst deine Idee in das Feld.'; return; }
+  $('ideaSend').disabled = true; $('ideaMsg').textContent = 'Wird geschickt';
+  try { if (!(await ask({art: 'idee', ...data})).ok) throw 0; f.reset(); $('ideaMsg').textContent = 'Danke! Deine Idee ist angekommen.'; }
+  catch { $('ideaMsg').textContent = 'Das hat nicht geklappt. Versuch es später noch einmal.'; }
+  $('ideaSend').disabled = false;
+};
 
 /* ---------- Bedienung ---------- */
 $('colors').innerHTML = COLORS.map(([c, n]) => `<button data-c="${c}" aria-label="${n}" title="${n}" style="background:${c}"></button>`).join('');
