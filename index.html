@@ -74,8 +74,14 @@ html:has(#home:not([hidden])){scroll-snap-type:y proximity}
 #list .len{position:absolute;left:6px;top:44px;padding:2px 7px;border-radius:7px;background:var(--ink);color:#fff;font-size:13px;pointer-events:none}
 #list .pos{inset:auto 6px 6px;width:auto;height:36px;padding:0;border-radius:9px;background:#fff;font-size:15px}
 #list .pos::after{content:"";position:absolute;inset:-6px}
-#adjust{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:24px;padding:20px;background:#fff;color:var(--ink);overflow:auto}
-#adjust::backdrop{background:#19070fb3}
+#adjust,#hello{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:24px;padding:20px;background:#fff;color:var(--ink);overflow:auto}
+#adjust::backdrop,#hello::backdrop{background:#19070fb3}
+#hello{padding:28px 24px 24px}
+#hello h2{font-size:32px}
+#hello p,#hello ol{margin:12px 0 0}
+#hello ol{padding-left:22px}
+#hello li+li{margin-top:4px}
+#hello .btn{width:100%;margin-top:20px}
 #adjust h2{font-size:26px}
 #adjust p{margin:8px 0 12px}
 #crop{margin:0 auto;border-radius:12px;max-height:46vh;max-height:46dvh;width:auto;touch-action:none}
@@ -223,6 +229,19 @@ footer a:focus-visible{outline-color:#fff}
     <p id="msg" role="status"></p>
   </section>
 </main>
+
+<dialog id="hello" aria-labelledby="helloTitle">
+  <h2 id="helloTitle">Hi, ich bin Jien!</h2>
+  <p>Schön, dass du da bist. Ich habe diese Seite gebaut, damit du aus deinen Fotos und Videos ganz einfach kurze Clips für TikTok und Instagram machen kannst.</p>
+  <ol>
+    <li>Such dir einen der sechs Stile aus.</li>
+    <li>Füg deine Fotos und Videos hinzu und pass sie an.</li>
+    <li>Speichere dein Video. Den Sound wählst du beim Posten.</li>
+  </ol>
+  <p>Das Ganze ist kostenlos und ohne Anmeldung. Deine Fotos und Videos bleiben auf deinem Gerät.</p>
+  <p>Folge mir gerne auf Insta: <a href="https://www.instagram.com/jien.wng/" target="_blank" rel="noopener"><b>@jien.wng</b></a></p>
+  <button class="btn" id="helloDone" autofocus>Weiter</button>
+</dialog>
 
 <dialog id="adjust" aria-labelledby="adjustTitle">
   <h2 id="adjustTitle"></h2>
@@ -775,8 +794,12 @@ addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('
 const route = () => { const from = view; view = Object.keys(STYLES).find(k => STYLES[k].hash === location.hash) || 'home'; $('home').hidden = view !== 'home'; $('editor').hidden = view === 'home'; clock = 0; syncClips(null); changed(false);
   if (view === 'home' && from !== 'home') $('part-' + from).scrollIntoView(); else scrollTo(0, 0); };
 document.querySelectorAll('.next').forEach(b => b.onclick = () => $(b.dataset.to).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}));
+/* Begrüßung nur beim ersten Besuch der Startseite */
+const met = () => { try { return localStorage.getItem('begruesst'); } catch { return null; } };
+$('helloDone').onclick = () => $('hello').close();
+$('hello').onclose = () => { try { localStorage.setItem('begruesst', '1'); } catch {} };
 addEventListener('hashchange', route);
-route(); setPlay(playing); Promise.all(['40px Outfit', '800 15px Gabarito'].map(f => document.fonts.load(f))).then(redraw, () => {}); queue = queue.then(restore); requestAnimationFrame(tick);
+route(); setPlay(playing); if (view === 'home' && !met()) { $('hello').showModal(); $('hello').scrollTop = 0; } Promise.all(['40px Outfit', '800 15px Gabarito'].map(f => document.fonts.load(f))).then(redraw, () => {}); queue = queue.then(restore); requestAnimationFrame(tick);
 }
 </script>
 </body>
