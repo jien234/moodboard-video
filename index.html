@@ -57,7 +57,10 @@ canvas{display:block;max-width:100%}
 #count{position:absolute;inset:0 0 auto;margin:0;max-width:none;padding:6px 16px;background:var(--ink);color:#fff;text-align:center;font-size:16px;z-index:1}
 #count b{color:var(--yellow);font-weight:800}
 #home:has(#count:not([hidden])) h1{top:46px}
-#ideas{padding:64px max(5vw,16px,calc((100vw - 1160px)/2));background:var(--pink)}
+#toIdeas{position:absolute;top:12px;right:max(calc(5vw - 12px),4px,calc((100vw - 1160px)/2 - 12px));z-index:1;font-weight:800}
+#count:not([hidden])~#toIdeas{top:35px}
+@media(max-width:365px){#home h1{font-size:16px}#toIdeas{font-size:15px;padding-inline:8px}}
+#ideas{scroll-snap-align:start;padding:64px max(5vw,16px,calc((100vw - 1160px)/2));background:var(--pink)}
 #ideas h2{font-size:clamp(28px,4vw,40px)}
 #ideas p{max-width:52ch;margin:12px 0 0}
 #ideas form{display:grid;gap:14px;max-width:520px;margin-top:20px}
@@ -148,6 +151,7 @@ footer a:focus-visible{outline-color:#fff}
   <h1>Deine Fotos als Video</h1>
   <section class="part l" id="part-m">
     <p id="count" hidden></p>
+    <button class="quiet" id="toIdeas" data-to="ideas" hidden>Idee schicken</button>
     <div>
       <h2>Moodboard</h2>
       <p>Deine Fotos wechseln im schnellen Takt auf einem farbigen Hintergrund. Gut für Outfits, Farben und Stimmungen.</p>
@@ -205,6 +209,7 @@ footer a:focus-visible{outline-color:#fff}
       <p>Am besten mit 6 bis 12 Fotos, Hochformat, 5 bis 9 Sekunden. Nach je 6 Fotos beginnt eine neue Seite.</p>
       <a class="btn" href="#scrapbook">Scrapbook erstellen</a>
     </div>
+    <button class="quiet next" id="lastNext" data-to="ideas" hidden>Weiter: Deine Idee</button>
   </section>
   <section id="ideas" hidden>
     <h2>Hast du eine Idee?</h2>
@@ -766,7 +771,7 @@ const ask = data => fetch(BOARD, {signal: AbortSignal.timeout?.(20000), ...(data
 const showCount = r => { if (!(r?.videos > 0)) return; $('count').innerHTML = `Schon <b>${Number(r.videos).toLocaleString('de')}</b> ${r.videos === 1 ? 'Video' : 'Videos'} erstellt`; $('count').hidden = false; };
 /* Jedes fertige Video zählt einmal, sobald es gespeichert oder geteilt wurde */
 const countVideo = out => { if (!BOARD || out.counted) return; out.counted = true; ask({art: 'video'}).then(showCount, () => {}); };
-if (BOARD) { $('ideas').hidden = false; ask().then(showCount, () => {}); }
+if (BOARD) { $('ideas').hidden = $('toIdeas').hidden = $('lastNext').hidden = false; ask().then(showCount, () => {}); }
 $('ideaForm').onsubmit = async e => {
   e.preventDefault(); const f = e.target, data = Object.fromEntries(new FormData(f)); if (!data.idee.trim()) { $('ideaMsg').textContent = 'Schreib zuerst deine Idee in das Feld.'; return; }
   $('ideaSend').disabled = true; $('ideaMsg').textContent = 'Wird geschickt';
@@ -837,7 +842,7 @@ addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('
   if (e.dataTransfer.files.length) { if (view === 'home') location.hash = 'editor'; add(e.dataTransfer.files); } });
 const route = () => { const from = view; view = Object.keys(STYLES).find(k => STYLES[k].hash === location.hash) || 'home'; $('home').hidden = view !== 'home'; $('editor').hidden = view === 'home'; clock = 0; syncClips(null); changed(false);
   if (view === 'home' && from !== 'home') $('part-' + from).scrollIntoView(); else scrollTo(0, 0); };
-document.querySelectorAll('.next').forEach(b => b.onclick = () => $(b.dataset.to).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}));
+document.querySelectorAll('[data-to]').forEach(b => b.onclick = () => $(b.dataset.to).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}));
 /* Begrüßung nur beim ersten Besuch der Startseite */
 const met = () => { try { return localStorage.getItem('begruesst'); } catch { return null; } };
 $('helloDone').onclick = () => $('hello').close();
