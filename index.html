@@ -136,7 +136,7 @@ footer a:focus-visible{outline-color:#fff}
     <div>
       <h2>Moodboard</h2>
       <p>Deine Fotos wechseln im schnellen Takt auf einem farbigen Hintergrund. Gut für Outfits, Farben und Stimmungen.</p>
-      <p>Am besten mit etwa 10 Fotos, Hochformat, rund 10 Sekunden. Nach diesem <a href="https://www.tiktok.com/@sw4geverywhere/video/7721353598491315478" target="_blank" rel="noopener">TikTok-Video</a>.</p>
+      <p>Am besten mit etwa 10 Fotos, Hochformat, rund 10 Sekunden.</p>
       <a class="btn" href="#editor">Moodboard erstellen</a>
     </div>
     <a class="card tall" href="#editor" aria-label="Stil Moodboard öffnen"><canvas id="demo-m" width="540" height="960"></canvas></a>
@@ -147,7 +147,7 @@ footer a:focus-visible{outline-color:#fff}
     <div>
       <h2>Jahres&shy;rückblick</h2>
       <p>Jedes Foto schrumpft in das nächste hinein, dazu steht links und rechts dein eigener Text. Gut für Reisen und dein Jahr in Bildern.</p>
-      <p>Am besten mit etwa 12 Fotos, Quer- oder Hochformat, rund 15 Sekunden. Nach diesem <a href="https://www.instagram.com/reel/DhK9yBABl7y/" target="_blank" rel="noopener">Reel</a>.</p>
+      <p>Am besten mit etwa 12 Fotos, Quer- oder Hochformat, rund 15 Sekunden.</p>
       <a class="btn" href="#zoom">Jahresrückblick erstellen</a>
     </div>
     <button class="quiet next" data-to="part-g">Weiter: 12-Monate-Raster</button>
@@ -541,7 +541,7 @@ function changed(save = true) {
   $('status').textContent = n ? `${countText()}. Zum Sortieren ziehen.` : `Noch leer. Gut passen etwa ${S.ref} Fotos oder Videos.`;
   $('undo').hidden = !trash; $('clear').hidden = !n;
   document.querySelectorAll('[data-for]').forEach(e => e.hidden = !e.dataset.for.includes(view));
-  $('style').textContent = S.name; $('reset').textContent = 'mz'.includes(view) ? 'Wie im Beispielvideo' : 'Zurücksetzen';
+  $('style').textContent = S.name; $('reset').textContent = 'Zurücksetzen';
   $('months').querySelectorAll('button').forEach(b => b.ariaPressed = String(b.dataset.l === grid.months));
   if (color) $('color').value = color; $('speed').min = S.min; $('speed').max = Math.max(h0, S.max * (!z && photos.some(p => p.clip) ? 3 : 1));   // mit Videos sind auch lange Abschnitte sinnvoll
   $('speed').value = h0;
