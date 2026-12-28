@@ -15,4 +15,4 @@ Stil wählen, Fotos und Videos hinzufügen und sortieren, anpassen, Video speich
 
 Zum lokalen Ausprobieren `index.html` in einem aktuellen Chrome, Edge oder Safari öffnen.
 
-Erstellt von [@jien.wng](https://www.instagram.com/jien.wng/). Das Video schreibt [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT-Lizenz, siehe `lib/mp4-muxer.LICENSE`). Videoclips liest [Mediabunny](https://github.com/Vanilagy/mediabunny) (MPL-2.0, siehe `lib/mediabunny.LICENSE`).
+Erstellt von [@jien.wng](https://www.instagram.com/jien.wng/). Das Video schreibt [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT-Lizenz, siehe `lib/mp4-muxer.LICENSE`). Videoclips liest [Mediabunny](https://github.com/Vanilagy/mediabunny) (MPL-2.0, siehe `lib/mediabunny.LICENSE`). Die Schriften Gabarito und Outfit (SIL OFL 1.1) liegen in `lib/fonts`.
