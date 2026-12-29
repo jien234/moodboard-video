@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>if (location.hostname === 'jien234.github.io') location.replace('https://jiens-photobooth.pages.dev/' + location.pathname.replace(/^\/moodboard-video\/?/, '') + location.search + location.hash);</script>
-<title>Your photos as a video</title>
+<title>Jien’s Photobooth</title>
 <meta name="claude:search" content="Ein Video-Editor für kurze Clips aus Fotos und Videos für TikTok und Instagram. Auf der Startseite hat jeder Stil einen eigenen bildschirmhohen Abschnitt mit laufender Vorschau: Moodboard, Jahresrückblick, 12-Monate-Raster, Polaroid-Stapel, Filmstreifen und Scrapbook. Im Editor fügt man eigene Fotos und Videoclips hinzu, sieht sofort die Vorschau und speichert das Video als MP4. Bunte Farbflächen, auch bekannt als Foto-Slideshow- oder Video-Maker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Turn your photos and videos into short clips for TikTok and Instagram. Free, no account, right in your browser.">
@@ -11,7 +11,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="de_DE">
 <meta property="og:url" content="https://jiens-photobooth.pages.dev/">
-<meta property="og:title" content="Your photos as a video">
+<meta property="og:title" content="Jien’s Photobooth">
 <meta property="og:description" content="Short clips for TikTok and Instagram. Add photos and videos, adjust them, save.">
 <meta property="og:image" content="https://jiens-photobooth.pages.dev/bilder/preview.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -158,7 +158,7 @@ footer a:focus-visible{outline-color:#fff}
 <body>
 <header id="top"><span id="count" hidden></span><span class="lang" role="group" aria-label="Language / Sprache"><button data-lang="en" lang="en" aria-label="English">EN</button><button data-lang="de" lang="de" aria-label="Deutsch">DE</button></span></header>
 <main id="home">
-  <h1>Your photos as a video</h1>
+  <h1>Jien’s Photobooth</h1>
   <section class="part l" id="part-m">
     <button class="quiet" id="toIdeas" data-to="ideas" hidden>Send an idea</button>
     <div>
@@ -303,7 +303,6 @@ const $ = id => document.getElementById(id);
 
 /* ---------- Sprache: Englisch steht im HTML, Deutsch hier ---------- */
 const DE = {
- "Your photos as a video": "Deine Fotos als Video",
  "Send an idea": "Idee schicken",
  "Your photos switch in a fast rhythm on a coloured background. Great for outfits, colours and moods.": "Deine Fotos wechseln im schnellen Takt auf einem farbigen Hintergrund. Gut für Outfits, Farben und Stimmungen.",
  "Works best with about 10 photos. Vertical, around 10 seconds.": "Am besten mit etwa 10 Fotos, Hochformat, rund 10 Sekunden.",
@@ -394,7 +393,7 @@ const texts = [];
 { const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) { const n = walk.currentNode, k = n.data.trim(); if (DE[k]) texts.push([v => n.data = v, n.data, n.data.replace(k, () => DE[k])]); }
   for (const e of document.querySelectorAll('[aria-label],[placeholder]')) for (const a of ['aria-label', 'placeholder']) { const v = e.getAttribute(a); if (DE[v]) texts.push([x => e.setAttribute(a, x), v, DE[v]]); } }
-const applyLang = () => { for (const [set, en, de] of texts) set(T(en, de)); document.documentElement.lang = lang; document.title = T('Your photos as a video', 'Deine Fotos als Video');
+const applyLang = () => { for (const [set, en, de] of texts) set(T(en, de)); document.documentElement.lang = lang;
   document.querySelectorAll('[data-lang]').forEach(b => b.ariaPressed = String(b.dataset.lang === lang)); };
 applyLang();
 const FPS = 30, TARGET = 10 * FPS;
