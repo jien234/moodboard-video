@@ -45,6 +45,7 @@ canvas{display:block;max-width:100%}
 #part-g{background:#7cc6ff}#part-p{background:#c9a7ff}#part-f{background:#ff6a1f}#part-s{background:#fff7dc}
 #part-z{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);background:var(--yellow)}
 #home{position:relative}
+#inApp{margin:12px 0 16px;padding:12px 16px;border-radius:14px;background:var(--ink);color:#fff;font-size:16px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .part h2{font-size:clamp(36px,5.4vw,52px)}
 #part-z h2{font-size:clamp(34px,4.4vw,48px);overflow-wrap:anywhere;hyphens:manual}
@@ -243,6 +244,7 @@ footer a:focus-visible{outline-color:#fff}
 <main id="editor" hidden>
   <section class="work">
     <a class="back" href="#start">Back to all styles</a>
+    <p id="inApp" hidden>You’re in an app’s built-in browser, where saving to your gallery may not work. Before you start, tap the menu with the three dots at the top and choose “Open in browser”.</p>
     <h1 id="style"></h1>
     <label class="drop" id="drop"><b>Add photos and videos</b><span>Choose files or drop them here</span>
       <input type="file" id="file" accept="image/*,video/*" multiple></label>
@@ -356,6 +358,7 @@ const DE = {
  "Your Instagram name (optional)": "Dein Instaname (freiwillig)",
  "Please leave empty": "Bitte frei lassen",
  "Send": "Abschicken",
+ "You’re in an app’s built-in browser, where saving to your gallery may not work. Before you start, tap the menu with the three dots at the top and choose “Open in browser”.": "Du bist im eingebauten Browser einer App, dort klappt das Sichern in die Galerie vielleicht nicht. Tippe am besten zuerst oben auf das Menü mit den drei Punkten und wähle „Im Browser öffnen“.",
  "Back to all styles": "Zurück zur Auswahl",
  "Add photos and videos": "Fotos und Videos hinzufügen",
  "Choose files or drop them here": "Auswählen oder hierher ziehen",
@@ -847,18 +850,24 @@ async function encode(onProgress) {
   return {blob: new Blob([target.buffer], {type: 'video/mp4'}), avc: pick.name === 'avc', filename: STYLES[kind].file + '.mp4'};
 }
 const hosted = self.claude?.use ? claude.use('downloads') : null;
-/* Handy: Teilen-Menü, denn dort lässt sich das Video in „Fotos“ sichern. Es darf nur direkt nach einem Tippen öffnen. */
+/* Galerie: Eine Website darf nicht selbst hineinschreiben. iPhone: Teilen-Menü mit „Video sichern“, es darf nur direkt nach einem Tippen öffnen.
+   Android: normaler Download, denn die Galerie zeigt den Ordner „Download“ an, das Teilen-Menü bietet Sichern oft nicht an. */
 const asShare = out => new File([out.blob], out.filename, {type: 'video/mp4'});
 const phone = !hosted && matchMedia('(pointer:coarse)').matches && (() => { try { return !!navigator.canShare?.({files: [asShare({blob: new Blob(['x']), filename: 'a.mp4'})]}); } catch { return false; } })();
-const label = () => { const ready = phone && !!finished?.blob; $('save').textContent = ready ? T('Share or save', 'Teilen oder sichern') : T('Save video', 'Video speichern'); $('asFile').hidden = !ready; };
+const android = /Android/.test(navigator.userAgent), viaShare = phone && !android;
+const inApp = /Instagram|FBAN|FBAV|TikTok|musical_ly|Bytedance/i.test(navigator.userAgent);
+const label = () => { const ready = phone && !!finished?.blob;
+  $('save').textContent = ready || (phone && android) ? T('Save to gallery', 'In Galerie sichern') : viaShare ? T('Create video', 'Video erstellen') : T('Save video', 'Video speichern');
+  $('asFile').textContent = android ? T('Share', 'Teilen') : T('Download as a file', 'Als Datei laden'); $('asFile').hidden = !ready; };
+$('inApp').hidden = !inApp;
 async function deliver({blob, filename}) {
   if (hosted) { const d = await hosted; if (!d) throw {code: 'unavailable'}; await d.save({filename, data: blob}); return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 const ERR = {
-  AbortError: ['Not saved yet. Tap “Share or save” if you still want to.', 'Noch nicht gesichert. Tippe auf „Teilen oder sichern“, wenn du es doch möchtest.'],
-  NotAllowedError: ['The share menu didn’t open. Tap it again or use “Download as a file”.', 'Das Teilen-Menü ging nicht auf. Tippe noch einmal darauf oder nimm „Als Datei laden“.'],
+  AbortError: ['Not saved yet. Tap “Save to gallery” and then choose “Save Video”.', 'Noch nicht gesichert. Tippe auf „In Galerie sichern“ und wähle dann „Video sichern“.'],
+  NotAllowedError: ['The menu didn’t open. Please tap the button again.', 'Das Menü ging nicht auf. Tippe bitte noch einmal auf den Knopf.'],
   loader: ['The video reader couldn’t be loaded. Check your internet connection and try again.', 'Der Videoleser konnte nicht geladen werden. Prüf deine Internetverbindung und versuch es noch einmal.'],
   nocodec: ['This browser can’t create videos. Open the site in a current version of Chrome, Edge or Safari.', 'Dieser Browser kann keine Videos erstellen. Öffne die Seite in einem aktuellen Chrome, Edge oder Safari.'],
   declined: ['Not saved. Tap “Save video” again if you still want to.', 'Nicht gespeichert. Tippe noch einmal auf „Video speichern“, wenn du es doch möchtest.'],
@@ -867,7 +876,7 @@ const ERR = {
   unavailable: ['Saving isn’t possible in this view.', 'Speichern ist in dieser Ansicht leider nicht möglich.'],
   other: ['That didn’t work. Please try again.', 'Das hat nicht geklappt. Versuch es bitte noch einmal.']
 };
-async function save(asFile = false) {
+async function save(other = false) {   // other: der zweite Knopf, am iPhone „Als Datei laden“, auf Android „Teilen“
   if (busy || photos.length < need()) return;
   busy = true; syncClips(null); $('save').disabled = true; $('msg').textContent = '';
   let text, awake;
@@ -881,11 +890,11 @@ async function save(asFile = false) {
       if (finished === mark) finished = out;
     }
     $('bar').hidden = true; $('msg').textContent = T('Your video is ready', 'Video ist fertig');
-    const sharing = phone && asFile !== true;
-    if (sharing && !had) text = T('Done. Tap “Share or save”. On iPhone, choose “Save Video” there and it lands in your photos.', 'Fertig. Tippe auf „Teilen oder sichern“. Am iPhone wählst du dort „Video sichern“, dann liegt es in deinen Fotos.');
+    const sharing = phone && viaShare !== (other === true);
+    if (sharing && !had) text = T('Your video is ready. Tap “Save to gallery” and then choose “Save Video”.', 'Dein Video ist fertig. Tippe auf „In Galerie sichern“ und wähle dann „Video sichern“.');
     else if (sharing) { await navigator.share({files: [asShare(out)]}); countVideo(out); thank(out); text = T('All done. Pick a sound when you post it.', 'Erledigt. Den Sound wählst du beim Posten.'); }
     else { await deliver(out); countVideo(out); thank(out); text = 'ok'; }
-    if (text === 'ok') text = out.avc ? T('Saved. Pick a sound when you post it.', 'Gespeichert. Den Sound wählst du beim Posten.') : T('Saved, but in VP9 format. If the app rejects it, create the video in Chrome, Edge or Safari.', 'Gespeichert, aber im Format VP9. Falls die App es ablehnt, erstelle das Video in Chrome, Edge oder Safari.');
+    if (text === 'ok') text = out.avc && android ? T('Saved. You’ll find it in your gallery in the “Download” album.', 'Gespeichert. Du findest es in deiner Galerie im Album „Download“.') : out.avc ? T('Saved. Pick a sound when you post it.', 'Gespeichert. Den Sound wählst du beim Posten.') : T('Saved, but in VP9 format. If the app rejects it, create the video in Chrome, Edge or Safari.', 'Gespeichert, aber im Format VP9. Falls die App es ablehnt, erstelle das Video in Chrome, Edge oder Safari.');
   } catch (e) {
     if (finished && !finished.blob) finished = null;
     text = T(...(ERR[e?.code] || ERR[e?.name] || ERR.other)); console.error(e);
