@@ -1,17 +1,18 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Deine Fotos als Video</title>
+<title>Your photos as a video</title>
 <meta name="claude:search" content="Ein Video-Editor für kurze Clips aus Fotos und Videos für TikTok und Instagram. Auf der Startseite hat jeder Stil einen eigenen bildschirmhohen Abschnitt mit laufender Vorschau: Moodboard, Jahresrückblick, 12-Monate-Raster, Polaroid-Stapel, Filmstreifen und Scrapbook. Im Editor fügt man eigene Fotos und Videoclips hinzu, sieht sofort die Vorschau und speichert das Video als MP4. Bunte Farbflächen, auch bekannt als Foto-Slideshow- oder Video-Maker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Mach aus deinen Fotos und Videos kurze Clips für TikTok und Instagram. Kostenlos, ohne Anmeldung, direkt im Browser.">
+<meta name="description" content="Turn your photos and videos into short clips for TikTok and Instagram. Free, no account, right in your browser.">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="de_DE">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:url" content="https://jien234.github.io/moodboard-video/">
-<meta property="og:title" content="Deine Fotos als Video">
-<meta property="og:description" content="Kurze Clips für TikTok und Instagram. Fotos und Videos hinzufügen, anpassen, speichern.">
-<meta property="og:image" content="https://jien234.github.io/moodboard-video/bilder/vorschau.png">
+<meta property="og:title" content="Your photos as a video">
+<meta property="og:description" content="Short clips for TikTok and Instagram. Add photos and videos, adjust them, save.">
+<meta property="og:image" content="https://jien234.github.io/moodboard-video/bilder/preview.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="bilder/icon.svg" type="image/svg+xml">
@@ -37,11 +38,12 @@ canvas{display:block;max-width:100%}
 /* Startseite: ein bildschirmhoher Abschnitt pro Stil */
 /* Einrasten nur am Computer: am Handy zieht es sonst vom Seitenende weg */
 @media(min-width:900px) and (min-height:700px) and (pointer:fine){html:has(#home:not([hidden])){scroll-snap-type:y proximity}footer{scroll-snap-align:end}}
-.part{position:relative;min-height:100vh;min-height:100svh;display:grid;align-items:center;gap:32px clamp(28px,6vw,88px);padding:84px max(5vw,16px,calc((100vw - 1160px)/2));scroll-snap-align:start}
+.part{position:relative;min-height:calc(100vh - 44px);min-height:calc(100svh - 44px);display:grid;align-items:center;gap:32px clamp(28px,6vw,88px);padding:84px max(5vw,16px,calc((100vw - 1160px)/2));scroll-snap-align:start}
 .part.l{grid-template-columns:minmax(0,1fr) auto}
 .part.r{grid-template-columns:auto minmax(0,1fr)}
 #part-g{background:#7cc6ff}#part-p{background:#c9a7ff}#part-f{background:#ff6a1f}#part-s{background:#fff7dc}
 #part-z{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);background:var(--yellow)}
+#home{position:relative}
 #home h1{position:absolute;top:24px;left:max(5vw,16px,calc((100vw - 1160px)/2));font-size:20px;z-index:1}
 .part h2{font-size:clamp(36px,5.4vw,52px)}
 #part-z h2{font-size:clamp(34px,4.4vw,48px);overflow-wrap:anywhere;hyphens:manual}
@@ -51,14 +53,20 @@ canvas{display:block;max-width:100%}
 .card{display:block;border-radius:24px;overflow:hidden;transition:transform .18s}
 .card:hover{transform:rotate(-1deg) scale(1.01)}
 .card canvas{width:100%;height:auto}
-.tall{width:min(380px,40vw,calc((100vh - 168px)*.5625));min-width:210px}
+.tall{width:min(380px,40vw,calc((100vh - 212px)*.5625));min-width:210px}
 
 /* Zähler oben, Ideen unten: nur sichtbar, wenn die Google-Tabelle verbunden ist */
-#count{position:absolute;inset:0 0 auto;margin:0;max-width:none;padding:6px 16px;background:var(--ink);color:#fff;text-align:center;font-size:16px;z-index:1}
+#top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;height:44px;padding:0 max(5vw,16px,calc((100vw - 1160px)/2));background:var(--ink);color:#fff;font-size:16px}
+#top :focus-visible{outline-color:#fff;outline-offset:-3px}
 #count b{color:var(--yellow);font-weight:800}
-#home:has(#count:not([hidden])) h1{top:46px}
+.lang{display:flex;margin-left:auto}
+.lang button{min-width:44px;height:44px;padding:0;border:0;background:none;font-size:16px}
+.lang button[aria-pressed=true]{font-weight:800;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+#top [aria-pressed=true]{color:var(--yellow)}
+#hello .lang{position:absolute;top:10px;right:12px}
+#hello h2{padding-right:92px}
+html{scroll-padding-top:44px}
 #toIdeas{position:absolute;top:12px;right:max(calc(5vw - 12px),4px,calc((100vw - 1160px)/2 - 12px));z-index:1;font-weight:800}
-#count:not([hidden])~#toIdeas{top:35px}
 @media(max-width:365px){#home h1{font-size:16px}#toIdeas{font-size:15px;padding-inline:8px}}
 #ideas{scroll-snap-align:start;padding:64px max(5vw,16px,calc((100vw - 1160px)/2));background:var(--pink)}
 #ideas h2{font-size:clamp(28px,4vw,40px)}
@@ -119,8 +127,8 @@ legend{float:left;padding:0;width:100%;margin-bottom:8px}
 #color::-webkit-color-swatch-wrapper{padding:0}#color::-webkit-color-swatch{border:0}
 #speed{display:block;width:100%;height:44px;margin:0;accent-color:var(--pink)}
 .ends{display:flex;justify-content:space-between;font-size:15px}
-.stage{position:sticky;top:0;align-self:start;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px 16px}
-#preview{height:auto;width:min(100%,360px,calc((100vh - 260px)*.5625));border-radius:18px;cursor:pointer}
+.stage{position:sticky;top:44px;align-self:start;height:calc(100vh - 44px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px 16px}
+#preview{height:auto;width:min(100%,360px,calc((100vh - 304px)*.5625));border-radius:18px;cursor:pointer}
 #preview.wide{width:min(100%,640px)}
 #preview.place{cursor:move;touch-action:none;outline:4px dashed #fff;outline-offset:4px}
 .seg{clear:both;display:flex;flex-wrap:wrap;gap:10px}
@@ -138,7 +146,7 @@ footer a:focus-visible{outline-color:#fff}
 @media(max-width:640px){
  .part.l,.part.r,#part-z{grid-template-columns:minmax(0,1fr);align-content:center;gap:24px;padding-block:72px}
  .card{order:-1}
- .tall{width:min(270px,70vw,calc((100svh - 400px)*.5625));min-width:190px;justify-self:center}
+ .tall{width:min(270px,70vw,calc((100svh - 444px)*.5625));min-width:190px;justify-self:center}
  #editor{grid-template-columns:minmax(0,1fr)}
  .stage{position:static;height:auto;padding:28px 16px 40px}
  #preview{width:min(270px,76vw)}#preview.wide{width:100%}
@@ -147,78 +155,78 @@ footer a:focus-visible{outline-color:#fff}
 </style>
 </head>
 <body>
+<header id="top"><span id="count" hidden></span><span class="lang" role="group" aria-label="Language / Sprache"><button data-lang="en" lang="en" aria-label="English">EN</button><button data-lang="de" lang="de" aria-label="Deutsch">DE</button></span></header>
 <main id="home">
-  <h1>Deine Fotos als Video</h1>
+  <h1>Your photos as a video</h1>
   <section class="part l" id="part-m">
-    <p id="count" hidden></p>
-    <button class="quiet" id="toIdeas" data-to="ideas" hidden>Idee schicken</button>
+    <button class="quiet" id="toIdeas" data-to="ideas" hidden>Send an idea</button>
     <div>
       <h2>Moodboard</h2>
-      <p>Deine Fotos wechseln im schnellen Takt auf einem farbigen Hintergrund. Gut für Outfits, Farben und Stimmungen.</p>
-      <p>Am besten mit etwa 10 Fotos, Hochformat, rund 10 Sekunden.</p>
-      <a class="btn" href="#editor">Moodboard erstellen</a>
+      <p>Your photos switch in a fast rhythm on a coloured background. Great for outfits, colours and moods.</p>
+      <p>Works best with about 10 photos. Vertical, around 10 seconds.</p>
+      <a class="btn" href="#editor">Create a moodboard</a>
     </div>
-    <a class="card tall" href="#editor" aria-label="Stil Moodboard öffnen"><canvas id="demo-m" width="540" height="960"></canvas></a>
-    <button class="quiet next" data-to="part-z">Weiter zum Jahresrückblick</button>
+    <a class="card tall" href="#editor" aria-label="Open the Moodboard style"><canvas id="demo-m" width="540" height="960"></canvas></a>
+    <button class="quiet next" data-to="part-z">Next: Year in Review</button>
   </section>
   <section class="part" id="part-z">
-    <a class="card" href="#zoom" aria-label="Stil Jahresrückblick öffnen"><canvas id="demo-z" width="960" height="540"></canvas></a>
+    <a class="card" href="#zoom" aria-label="Open the Year in Review style"><canvas id="demo-z" width="960" height="540"></canvas></a>
     <div>
-      <h2>Jahres&shy;rückblick</h2>
-      <p>Jedes Foto schrumpft in das nächste hinein, dazu steht links und rechts dein eigener Text. Gut für Reisen und dein Jahr in Bildern.</p>
-      <p>Am besten mit etwa 12 Fotos, Quer- oder Hochformat, rund 15 Sekunden.</p>
-      <a class="btn" href="#zoom">Jahresrückblick erstellen</a>
+      <h2>Year in Review</h2>
+      <p>Each photo shrinks into the next one, with your own text on the left and right. Great for trips and your year in pictures.</p>
+      <p>Works best with about 12 photos. Horizontal or vertical, around 15 seconds.</p>
+      <a class="btn" href="#zoom">Create a year in review</a>
     </div>
-    <button class="quiet next" data-to="part-g">Weiter: 12-Monate-Raster</button>
+    <button class="quiet next" data-to="part-g">Next: 12-Month Grid</button>
   </section>
   <section class="part l" id="part-g">
     <div>
-      <h2>12-Monate-Raster</h2>
-      <p>Ein Raster füllt sich im Takt von Januar bis Dezember, ein Foto pro Monat. Am Ende siehst du das ganze Jahr auf einen Blick.</p>
-      <p>Mit 12 Fotos, Hochformat, rund 7 Sekunden. Die Monatsnamen gibt es auf Deutsch, auf Englisch oder gar nicht.</p>
-      <a class="btn" href="#raster">Raster erstellen</a>
+      <h2>12-Month Grid</h2>
+      <p>A grid fills up from January to December, one photo per month. At the end you see the whole year at a glance.</p>
+      <p>Uses 12 photos. Vertical, around 7 seconds. Month names in English, in German or none at all.</p>
+      <a class="btn" href="#raster">Create a grid</a>
     </div>
-    <a class="card tall" href="#raster" aria-label="Stil 12-Monate-Raster öffnen"><canvas id="demo-g" width="540" height="960"></canvas></a>
-    <button class="quiet next" data-to="part-p">Weiter: Polaroid-Stapel</button>
+    <a class="card tall" href="#raster" aria-label="Open the 12-Month Grid style"><canvas id="demo-g" width="540" height="960"></canvas></a>
+    <button class="quiet next" data-to="part-p">Next: Polaroid Stack</button>
   </section>
   <section class="part r" id="part-p">
-    <a class="card tall" href="#polaroid" aria-label="Stil Polaroid-Stapel öffnen"><canvas id="demo-p" width="540" height="960"></canvas></a>
+    <a class="card tall" href="#polaroid" aria-label="Open the Polaroid Stack style"><canvas id="demo-p" width="540" height="960"></canvas></a>
     <div>
-      <h2>Polaroid-Stapel</h2>
-      <p>Deine Fotos fallen mit weißem Rahmen nacheinander auf einen Stapel. Gut für Abende mit Freunden und ruhigere Momente.</p>
-      <p>Am besten mit 8 bis 10 Fotos, Hochformat, rund 8 Sekunden.</p>
-      <a class="btn" href="#polaroid">Stapel erstellen</a>
+      <h2>Polaroid Stack</h2>
+      <p>Your photos drop onto a pile one by one, each in a white frame. Great for nights with friends and quieter moments.</p>
+      <p>Works best with 8 to 10 photos. Vertical, around 8 seconds.</p>
+      <a class="btn" href="#polaroid">Create a stack</a>
     </div>
-    <button class="quiet next" data-to="part-f">Weiter: Filmstreifen</button>
+    <button class="quiet next" data-to="part-f">Next: Film Strip</button>
   </section>
   <section class="part l" id="part-f">
     <div>
-      <h2>Filmstreifen</h2>
-      <p>Deine Fotos laufen als Filmrolle durchs Bild und bleiben jeweils kurz stehen. Gut für analoge und körnige Fotos.</p>
-      <p>Am besten mit 8 bis 12 Fotos, Hochformat, rund 9 Sekunden.</p>
-      <a class="btn" href="#film">Filmstreifen erstellen</a>
+      <h2>Film Strip</h2>
+      <p>Your photos roll through the frame like a strip of film and pause for a moment each. Great for analogue and grainy photos.</p>
+      <p>Works best with 8 to 12 photos. Vertical, around 9 seconds.</p>
+      <a class="btn" href="#film">Create a film strip</a>
     </div>
-    <a class="card tall" href="#film" aria-label="Stil Filmstreifen öffnen"><canvas id="demo-f" width="540" height="960"></canvas></a>
-    <button class="quiet next" data-to="part-s">Weiter: Scrapbook</button>
+    <a class="card tall" href="#film" aria-label="Open the Film Strip style"><canvas id="demo-f" width="540" height="960"></canvas></a>
+    <button class="quiet next" data-to="part-s">Next: Scrapbook</button>
   </section>
   <section class="part r" id="part-s">
-    <a class="card tall" href="#scrapbook" aria-label="Stil Scrapbook öffnen"><canvas id="demo-s" width="540" height="960"></canvas></a>
+    <a class="card tall" href="#scrapbook" aria-label="Open the Scrapbook style"><canvas id="demo-s" width="540" height="960"></canvas></a>
     <div>
       <h2>Scrapbook</h2>
-      <p>Deine Fotos landen mit gerissenem Papierrand und Klebeband auf einer Heftseite und wackeln wie in einem Stop-Motion-Film.</p>
-      <p>Am besten mit 6 bis 12 Fotos, Hochformat, 5 bis 9 Sekunden. Nach je 6 Fotos beginnt eine neue Seite.</p>
-      <a class="btn" href="#scrapbook">Scrapbook erstellen</a>
+      <p>Your photos land on a notebook page with torn paper edges and tape, and wobble like in a stop-motion film.</p>
+      <p>Works best with 6 to 12 photos. Vertical, 5 to 9 seconds. A new page starts after every 6 photos.</p>
+      <a class="btn" href="#scrapbook">Create a scrapbook</a>
     </div>
-    <button class="quiet next" id="lastNext" data-to="ideas" hidden>Weiter: Deine Idee</button>
+    <button class="quiet next" id="lastNext" data-to="ideas" hidden>Next: Your idea</button>
   </section>
   <section id="ideas" hidden>
-    <h2>Hast du eine Idee?</h2>
-    <p>Welchen Stil soll ich als Nächstes bauen? Schreib mir, was du dir wünschst.</p>
+    <h2>Got an idea?</h2>
+    <p>Which style should I build next? Tell me what you’d like to see.</p>
     <form id="ideaForm">
-      <label>Deine Idee<textarea name="idee" maxlength="500" required></textarea></label>
-      <label>Dein Instaname (freiwillig)<input name="insta" maxlength="31" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@deinname"></label>
-      <label class="trap" aria-hidden="true">Bitte frei lassen<input name="webseite" tabindex="-1" autocomplete="off"></label>
-      <button class="btn" id="ideaSend">Abschicken</button>
+      <label>Your idea<textarea name="idee" maxlength="500" required></textarea></label>
+      <label>Your Instagram name (optional)<input name="insta" maxlength="31" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@yourname"></label>
+      <label class="trap" aria-hidden="true">Please leave empty<input name="webseite" tabindex="-1" autocomplete="off"></label>
+      <button class="btn" id="ideaSend">Send</button>
       <p id="ideaMsg" role="status" style="margin:0"></p>
     </form>
   </section>
@@ -226,72 +234,170 @@ footer a:focus-visible{outline-color:#fff}
 
 <main id="editor" hidden>
   <section class="work">
-    <a class="back" href="#start">Zurück zur Auswahl</a>
+    <a class="back" href="#start">Back to all styles</a>
     <h1 id="style"></h1>
-    <label class="drop" id="drop"><b>Fotos und Videos hinzufügen</b><span>Auswählen oder hierher ziehen</span>
+    <label class="drop" id="drop"><b>Add photos and videos</b><span>Choose files or drop them here</span>
       <input type="file" id="file" accept="image/*,video/*" multiple></label>
     <div class="row"><span id="status" role="status"></span>
-      <span><button class="quiet" id="undo" hidden>Rückgängig</button><button class="quiet" id="clear" hidden>Alle entfernen</button></span></div>
+      <span><button class="quiet" id="undo" hidden>Undo</button><button class="quiet" id="clear" hidden>Remove all</button></span></div>
     <ul id="list"></ul>
-    <fieldset data-for="z"><legend>Text im Video</legend>
-      <div class="texts"><label>Links<input id="left" maxlength="24" autocomplete="off"></label><label>Rechts<input id="right" maxlength="24" autocomplete="off"></label></div>
+    <fieldset data-for="z"><legend>Text in the video</legend>
+      <div class="texts"><label>Left<input id="left" maxlength="24" autocomplete="off"></label><label>Right<input id="right" maxlength="24" autocomplete="off"></label></div>
     </fieldset>
     <fieldset data-for="z"><legend>Format</legend>
-      <div class="seg" id="format"><button data-f="wide">Querformat 16:9</button><button data-f="tall">Hochformat 9:16</button></div>
+      <div class="seg" id="format"><button data-f="wide">Horizontal 16:9</button><button data-f="tall">Vertical 9:16</button></div>
     </fieldset>
-    <fieldset data-for="g"><legend>Monatsnamen</legend>
-      <div class="seg" id="months"><button data-l="de">Deutsch</button><button data-l="en">Englisch</button><button data-l="">Keine</button></div>
+    <fieldset data-for="g"><legend>Month names</legend>
+      <div class="seg" id="months"><button data-l="de">German</button><button data-l="en">English</button><button data-l="">None</button></div>
     </fieldset>
-    <fieldset data-for="mgpfs"><legend>Hintergrund</legend>
+    <fieldset data-for="mgpfs"><legend>Background</legend>
       <div id="colors"></div>
-      <label class="own" style="margin-top:12px"><input type="color" id="color" value="#fcf003">Eigene Farbe</label>
+      <label class="own" style="margin-top:12px"><input type="color" id="color" value="#fcf003">Custom colour</label>
     </fieldset>
-    <fieldset><label for="speed">Tempo: <output id="speedOut"></output></label>
+    <fieldset><label for="speed">Speed: <output id="speedOut"></output></label>
       <input type="range" id="speed" min="2" max="30">
-      <div class="ends"><span>Schnell</span><span>Langsam</span></div>
+      <div class="ends"><span>Fast</span><span>Slow</span></div>
       <button class="quiet" id="reset" style="margin-left:-12px"></button>
     </fieldset>
-    <p style="max-width:60ch">Deine Fotos und Videos bleiben auf diesem Gerät und werden nicht hochgeladen. Videos laufen im Edit mit und beginnen von vorn, wenn sie zu kurz sind. Das fertige Video hat keinen Ton, den Sound wählst du beim Posten in TikTok oder Instagram.</p>
+    <p style="max-width:60ch">Your photos and videos stay on this device and are not uploaded. Video clips play inside the edit and start over if they are too short. The finished video has no sound. Pick a sound when you post it on TikTok or Instagram.</p>
   </section>
-  <section class="stage" aria-label="Vorschau">
-    <canvas id="preview" width="720" height="1280" tabindex="0" role="img" aria-label="Vorschau deines Videos"></canvas>
+  <section class="stage" aria-label="Preview">
+    <canvas id="preview" width="720" height="1280" tabindex="0" role="img" aria-label="Preview of your video"></canvas>
     <p id="info"></p>
     <progress id="bar" max="1" value="0" hidden></progress>
-    <div class="actions"><button class="btn" id="play">Pause</button><button class="btn" id="save" disabled>Video speichern</button><button class="quiet" id="asFile" hidden>Als Datei laden</button></div>
+    <div class="actions"><button class="btn" id="play">Pause</button><button class="btn" id="save" disabled>Save video</button><button class="quiet" id="asFile" hidden>Download as a file</button></div>
     <p id="msg" role="status"></p>
   </section>
 </main>
 
 <dialog id="hello" aria-labelledby="helloTitle">
-  <h2 id="helloTitle">Hi, ich bin Jien!</h2>
-  <p>Schön, dass du da bist. Ich habe diese Seite gebaut, damit du aus deinen Fotos und Videos ganz einfach kurze Clips machen kannst.</p>
+  <span class="lang" role="group" aria-label="Language / Sprache"><button data-lang="en" lang="en" aria-label="English">EN</button><button data-lang="de" lang="de" aria-label="Deutsch">DE</button></span>
+  <h2 id="helloTitle">Hi, I’m Jien!</h2>
+  <p>Nice to have you here. I built this site so you can easily turn your photos and videos into short clips.</p>
   <ol>
-    <li>Such dir einen Stil aus.</li>
-    <li>Füg deine Fotos und Videos hinzu und pass sie an.</li>
-    <li>Speichere dein Video. Den Sound wählst du beim Posten.</li>
+    <li>Pick a style.</li>
+    <li>Add your photos and videos and adjust them.</li>
+    <li>Save your video. You pick the sound when you post it.</li>
   </ol>
-  <p>Das Ganze ist kostenlos und ohne Anmeldung. Deine Fotos und Videos bleiben auf deinem Gerät.</p>
-  <p>Folge mir gerne auf Insta: <a href="https://www.instagram.com/jien.wng/" target="_blank" rel="noopener"><b>@jien.wng</b></a>. Du kannst mich auch gerne in deinem Post markieren!</p>
-  <button class="btn" id="helloDone" autofocus>Weiter</button>
+  <p>It’s free and you don’t need an account. Your photos and videos stay on your device.</p>
+  <p>Feel free to follow me on Insta: <a href="https://www.instagram.com/jien.wng/" target="_blank" rel="noopener"><b>@jien.wng</b></a>. I’d also love it if you tag me in your post!</p>
+  <button class="btn" id="helloDone" autofocus>Continue</button>
 </dialog>
 
 <dialog id="adjust" aria-labelledby="adjustTitle">
   <h2 id="adjustTitle"></h2>
   <p id="adjustHint"></p>
-  <canvas id="crop" tabindex="0" role="img" aria-label="Bildausschnitt, mit Pfeiltasten verschieben"></canvas>
-  <div id="startBox"><label for="start">Video startet bei <output id="startOut"></output></label><input type="range" id="start" min="0" step="0.1"></div>
-  <button class="quiet" id="pos" style="margin:8px 0 0 -12px">Platz des kleinen Bildes ändern</button>
-  <div class="row"><button class="quiet" id="center" style="margin-left:-12px">Zurücksetzen</button><button class="btn" id="adjustDone">Fertig</button></div>
+  <canvas id="crop" tabindex="0" role="img" aria-label="Visible area, move it with the arrow keys"></canvas>
+  <div id="startBox"><label for="start">Video starts at <output id="startOut"></output></label><input type="range" id="start" min="0" step="0.1"></div>
+  <button class="quiet" id="pos" style="margin:8px 0 0 -12px">Move the small picture</button>
+  <div class="row"><button class="quiet" id="center" style="margin-left:-12px">Reset</button><button class="btn" id="adjustDone">Done</button></div>
 </dialog>
 
-<footer>Erstellt von <a href="https://www.instagram.com/jien.wng/" target="_blank" rel="noopener">@jien.wng</a> auf Instagram <a href="datenschutz.html" style="margin-left:18px;font-weight:500">Datenschutz</a></footer>
+<footer>Made by <a href="https://www.instagram.com/jien.wng/" target="_blank" rel="noopener">@jien.wng</a> on Instagram <a href="datenschutz.html" style="margin-left:18px;font-weight:500">Privacy</a></footer>
 
 <script src="lib/mp4-muxer.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
+
+/* ---------- Sprache: Englisch steht im HTML, Deutsch hier ---------- */
+const DE = {
+ "Your photos as a video": "Deine Fotos als Video",
+ "Send an idea": "Idee schicken",
+ "Your photos switch in a fast rhythm on a coloured background. Great for outfits, colours and moods.": "Deine Fotos wechseln im schnellen Takt auf einem farbigen Hintergrund. Gut für Outfits, Farben und Stimmungen.",
+ "Works best with about 10 photos. Vertical, around 10 seconds.": "Am besten mit etwa 10 Fotos, Hochformat, rund 10 Sekunden.",
+ "Create a moodboard": "Moodboard erstellen",
+ "Next: Year in Review": "Weiter zum Jahresrückblick",
+ "Year in Review": "Jahres­rückblick",
+ "Each photo shrinks into the next one, with your own text on the left and right. Great for trips and your year in pictures.": "Jedes Foto schrumpft in das nächste hinein, dazu steht links und rechts dein eigener Text. Gut für Reisen und dein Jahr in Bildern.",
+ "Works best with about 12 photos. Horizontal or vertical, around 15 seconds.": "Am besten mit etwa 12 Fotos, Quer- oder Hochformat, rund 15 Sekunden.",
+ "Create a year in review": "Jahresrückblick erstellen",
+ "Next: 12-Month Grid": "Weiter: 12-Monate-Raster",
+ "12-Month Grid": "12-Monate-Raster",
+ "A grid fills up from January to December, one photo per month. At the end you see the whole year at a glance.": "Ein Raster füllt sich im Takt von Januar bis Dezember, ein Foto pro Monat. Am Ende siehst du das ganze Jahr auf einen Blick.",
+ "Uses 12 photos. Vertical, around 7 seconds. Month names in English, in German or none at all.": "Mit 12 Fotos, Hochformat, rund 7 Sekunden. Die Monatsnamen gibt es auf Deutsch, auf Englisch oder gar nicht.",
+ "Create a grid": "Raster erstellen",
+ "Next: Polaroid Stack": "Weiter: Polaroid-Stapel",
+ "Polaroid Stack": "Polaroid-Stapel",
+ "Your photos drop onto a pile one by one, each in a white frame. Great for nights with friends and quieter moments.": "Deine Fotos fallen mit weißem Rahmen nacheinander auf einen Stapel. Gut für Abende mit Freunden und ruhigere Momente.",
+ "Works best with 8 to 10 photos. Vertical, around 8 seconds.": "Am besten mit 8 bis 10 Fotos, Hochformat, rund 8 Sekunden.",
+ "Create a stack": "Stapel erstellen",
+ "Next: Film Strip": "Weiter: Filmstreifen",
+ "Film Strip": "Filmstreifen",
+ "Your photos roll through the frame like a strip of film and pause for a moment each. Great for analogue and grainy photos.": "Deine Fotos laufen als Filmrolle durchs Bild und bleiben jeweils kurz stehen. Gut für analoge und körnige Fotos.",
+ "Works best with 8 to 12 photos. Vertical, around 9 seconds.": "Am besten mit 8 bis 12 Fotos, Hochformat, rund 9 Sekunden.",
+ "Create a film strip": "Filmstreifen erstellen",
+ "Next: Scrapbook": "Weiter: Scrapbook",
+ "Your photos land on a notebook page with torn paper edges and tape, and wobble like in a stop-motion film.": "Deine Fotos landen mit gerissenem Papierrand und Klebeband auf einer Heftseite und wackeln wie in einem Stop-Motion-Film.",
+ "Works best with 6 to 12 photos. Vertical, 5 to 9 seconds. A new page starts after every 6 photos.": "Am besten mit 6 bis 12 Fotos, Hochformat, 5 bis 9 Sekunden. Nach je 6 Fotos beginnt eine neue Seite.",
+ "Create a scrapbook": "Scrapbook erstellen",
+ "Next: Your idea": "Weiter: Deine Idee",
+ "Got an idea?": "Hast du eine Idee?",
+ "Which style should I build next? Tell me what you’d like to see.": "Welchen Stil soll ich als Nächstes bauen? Schreib mir, was du dir wünschst.",
+ "Your idea": "Deine Idee",
+ "Your Instagram name (optional)": "Dein Instaname (freiwillig)",
+ "Please leave empty": "Bitte frei lassen",
+ "Send": "Abschicken",
+ "Back to all styles": "Zurück zur Auswahl",
+ "Add photos and videos": "Fotos und Videos hinzufügen",
+ "Choose files or drop them here": "Auswählen oder hierher ziehen",
+ "Undo": "Rückgängig",
+ "Remove all": "Alle entfernen",
+ "Text in the video": "Text im Video",
+ "Left": "Links",
+ "Right": "Rechts",
+ "Horizontal 16:9": "Querformat 16:9",
+ "Vertical 9:16": "Hochformat 9:16",
+ "Month names": "Monatsnamen",
+ "German": "Deutsch",
+ "English": "Englisch",
+ "None": "Keine",
+ "Background": "Hintergrund",
+ "Custom colour": "Eigene Farbe",
+ "Speed:": "Tempo:",
+ "Fast": "Schnell",
+ "Slow": "Langsam",
+ "Your photos and videos stay on this device and are not uploaded. Video clips play inside the edit and start over if they are too short. The finished video has no sound. Pick a sound when you post it on TikTok or Instagram.": "Deine Fotos und Videos bleiben auf diesem Gerät und werden nicht hochgeladen. Videos laufen im Edit mit und beginnen von vorn, wenn sie zu kurz sind. Das fertige Video hat keinen Ton, den Sound wählst du beim Posten in TikTok oder Instagram.",
+ "Save video": "Video speichern",
+ "Download as a file": "Als Datei laden",
+ "Hi, I’m Jien!": "Hi, ich bin Jien!",
+ "Nice to have you here. I built this site so you can easily turn your photos and videos into short clips.": "Schön, dass du da bist. Ich habe diese Seite gebaut, damit du aus deinen Fotos und Videos ganz einfach kurze Clips machen kannst.",
+ "Pick a style.": "Such dir einen Stil aus.",
+ "Add your photos and videos and adjust them.": "Füg deine Fotos und Videos hinzu und pass sie an.",
+ "Save your video. You pick the sound when you post it.": "Speichere dein Video. Den Sound wählst du beim Posten.",
+ "It’s free and you don’t need an account. Your photos and videos stay on your device.": "Das Ganze ist kostenlos und ohne Anmeldung. Deine Fotos und Videos bleiben auf deinem Gerät.",
+ "Feel free to follow me on Insta:": "Folge mir gerne auf Insta:",
+ ". I’d also love it if you tag me in your post!": ". Du kannst mich auch gerne in deinem Post markieren!",
+ "Continue": "Weiter",
+ "Video starts at": "Video startet bei",
+ "Move the small picture": "Platz des kleinen Bildes ändern",
+ "Reset": "Zurücksetzen",
+ "Done": "Fertig",
+ "Made by": "Erstellt von",
+ "on Instagram": "auf Instagram",
+ "Privacy": "Datenschutz",
+ "Open the Moodboard style": "Stil Moodboard öffnen",
+ "Open the Year in Review style": "Stil Jahresrückblick öffnen",
+ "Open the 12-Month Grid style": "Stil 12-Monate-Raster öffnen",
+ "Open the Polaroid Stack style": "Stil Polaroid-Stapel öffnen",
+ "Open the Film Strip style": "Stil Filmstreifen öffnen",
+ "Open the Scrapbook style": "Stil Scrapbook öffnen",
+ "Preview": "Vorschau",
+ "Preview of your video": "Vorschau deines Videos",
+ "Visible area, move it with the arrow keys": "Bildausschnitt, mit Pfeiltasten verschieben",
+ "@yourname": "@deinname"
+};
+let lang = 'en'; try { if (localStorage.getItem('sprache') === 'de') lang = 'de'; } catch {}
+const T = (en, de) => lang === 'de' ? de : en;
+const texts = [];
+{ const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) { const n = walk.currentNode, k = n.data.trim(); if (DE[k]) texts.push([v => n.data = v, n.data, n.data.replace(k, () => DE[k])]); }
+  for (const e of document.querySelectorAll('[aria-label],[placeholder]')) for (const a of ['aria-label', 'placeholder']) { const v = e.getAttribute(a); if (DE[v]) texts.push([x => e.setAttribute(a, x), v, DE[v]]); } }
+const applyLang = () => { for (const [set, en, de] of texts) set(T(en, de)); document.documentElement.lang = lang; document.title = T('Your photos as a video', 'Deine Fotos als Video');
+  document.querySelectorAll('[data-lang]').forEach(b => b.ariaPressed = String(b.dataset.lang === lang)); };
+applyLang();
 const FPS = 30, TARGET = 10 * FPS;
-const YELLOW = '#fcf003', COLORS = [[YELLOW,'Gelb'],['#ff4d97','Pink'],['#ff5a1f','Orange'],['#7cc6ff','Hellblau'],['#2f56c9','Blau'],['#c9a7ff','Flieder'],['#ffffff','Weiß'],['#fff7dc','Creme'],['#111111','Schwarz']];
+const YELLOW = '#fcf003', COLORS = [[YELLOW,'Yellow','Gelb'],['#ff4d97','Pink','Pink'],['#ff5a1f','Orange','Orange'],['#7cc6ff','Light blue','Hellblau'],['#2f56c9','Blue','Blau'],['#c9a7ff','Lilac','Flieder'],['#ffffff','White','Weiß'],['#fff7dc','Cream','Creme'],['#111111','Black','Schwarz']];
 
 /* ---------- Zeitplan: ganze Durchläufe, zusammen etwa 10 Sekunden ---------- */
 const timing = (n, hold) => { const loops = Math.max(1, Math.round(TARGET / (n * hold))); return {loops, frames: loops * n * hold}; };
@@ -428,12 +534,12 @@ const clipTime = (p, kind, i, f, n, h) => p.start + Math.max(0, f - startOf(kind
 
 /* Alle Stile: hold = Bilder pro Foto (bzw. pro Schritt), frames = Länge des Videos */
 const STYLES = {
-  m: {hash: '#editor', name: 'Moodboard', file: 'moodboard-video', hold: 10, min: 4, max: 30, color: YELLOW, ref: 10, frames: (n, h) => timing(n, h).frames},
-  z: {hash: '#zoom', name: 'Jahresrückblick', file: 'jahresrueckblick', hold: 5, min: 2, max: 15, ref: 12, frames: (n, h) => zoomSteps(n) * h},
-  g: {hash: '#raster', name: '12-Monate-Raster', file: '12-monate', hold: 12, min: 4, max: 30, color: '#ffffff', ref: 12, demo: 12, paint: paintGrid, max12: true, frames: (n, h) => (Math.min(n, 12) - 1) * h + 75},
-  p: {hash: '#polaroid', name: 'Polaroid-Stapel', file: 'polaroid', hold: 20, min: 8, max: 45, color: '#2f56c9', ref: 9, demo: 9, paint: paintPolaroid, frames: (n, h) => (n - 1) * h + 70},
-  f: {hash: '#film', name: 'Filmstreifen', file: 'filmstreifen', hold: 27, min: 14, max: 60, color: '#ff4d97', ref: 10, demo: 8, paint: paintFilm, frames: (n, h) => n * h},
-  s: {hash: '#scrapbook', name: 'Scrapbook', file: 'scrapbook', hold: 15, min: 6, max: 40, color: '#ffd84a', ref: 6, demo: 6, paint: paintScrap, frames: scrapFrames}
+  m: {hash: '#editor', name: ['Moodboard', 'Moodboard'], file: 'moodboard-video', hold: 10, min: 4, max: 30, color: YELLOW, ref: 10, frames: (n, h) => timing(n, h).frames},
+  z: {hash: '#zoom', name: ['Year in Review', 'Jahresrückblick'], file: 'year-in-review', hold: 5, min: 2, max: 15, ref: 12, frames: (n, h) => zoomSteps(n) * h},
+  g: {hash: '#raster', name: ['12-Month Grid', '12-Monate-Raster'], file: '12-months', hold: 12, min: 4, max: 30, color: '#ffffff', ref: 12, demo: 12, paint: paintGrid, max12: true, frames: (n, h) => (Math.min(n, 12) - 1) * h + 75},
+  p: {hash: '#polaroid', name: ['Polaroid Stack', 'Polaroid-Stapel'], file: 'polaroid', hold: 20, min: 8, max: 45, color: '#2f56c9', ref: 9, demo: 9, paint: paintPolaroid, frames: (n, h) => (n - 1) * h + 70},
+  f: {hash: '#film', name: ['Film Strip', 'Filmstreifen'], file: 'film-strip', hold: 27, min: 14, max: 60, color: '#ff4d97', ref: 10, demo: 8, paint: paintFilm, frames: (n, h) => n * h},
+  s: {hash: '#scrapbook', name: ['Scrapbook', 'Scrapbook'], file: 'scrapbook', hold: 15, min: 6, max: 40, color: '#ffd84a', ref: 6, demo: 6, paint: paintScrap, frames: scrapFrames}
 };
 function paintStyle(cv, kind, imgs, f, h, bg, opt) {
   const c = cv.getContext('2d'); c.fillStyle = bg; c.fillRect(0, 0, cv.width, cv.height); c.imageSmoothingQuality = 'high';
@@ -472,7 +578,8 @@ const samples = drawn(ART), scenes = drawn(SCENES).map(img => ({img})), mixed = 
 let photos = [], nextId = 1, trash = null, finished = null, busy = false;
 let view = 'home', placing = null;                       // view: home oder ein Schlüssel aus STYLES, placing: Foto, dessen Kachel verschoben wird
 const each = k => Object.fromEntries(Object.entries(STYLES).map(([i, s]) => [i, s[k]]));
-const hold = each('hold'), colors = each('color'), grid = {months: 'de'}, zoom = {left: 'my 2026', right: 'in pictures', format: 'wide'};
+const hold = each('hold'), colors = each('color'), grid = {labels: null}, zoom = {left: 'my 2026', right: 'in pictures', format: 'wide'};
+const months = () => grid.labels ?? lang;                 // null: wie die Sprache der Seite
 const isZ = () => view === 'z';
 const size = () => isZ() && zoom.format === 'wide' ? [1920, 1080] : [1080, 1920];
 const need = () => isZ() ? 2 : 1;
@@ -543,23 +650,23 @@ let queue = Promise.resolve();
 const add = input => { const files = [...input]; return queue = queue.then(async () => {
   const bad = []; let done = 0;
   for (const f of files) {
-    $('status').textContent = `Lade Datei ${++done} von ${files.length}`;
+    $('status').textContent = (++done, T(`Loading file ${done} of ${files.length}`, `Lade Datei ${done} von ${files.length}`));
     try { photos.push(await load(f)); } catch { bad.push(f.name); }
   }
   trash = null; changed();
-  if (bad.length) $('status').textContent = `Nicht lesbar: ${bad.join(', ')}. Fotos bitte als JPG oder PNG, Videos als MP4 (H.264) hinzufügen.`;
+  if (bad.length) $('status').textContent = T(`Can’t read: ${bad.join(', ')}. Please add photos as JPG or PNG and videos as MP4 (H.264).`, `Nicht lesbar: ${bad.join(', ')}. Fotos bitte als JPG oder PNG, Videos als MP4 (H.264) hinzufügen.`);
 }); };
 const ICON = {grip: '<svg viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h14"/></svg>', del: '<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>'};
 function tile(p) {
   if (p.li) return p.li;
   const li = p.li = document.createElement('li'); li.dataset.id = p.id;
   li.append(p.cv);
-  li.insertAdjacentHTML('beforeend', `<button class="grip"><i>${ICON.grip}</i></button><button class="del"><i>${ICON.del}</i></button><button class="pos">Anpassen</button>`);
+  li.insertAdjacentHTML('beforeend', `<button class="grip"><i>${ICON.grip}</i></button><button class="del"><i>${ICON.del}</i></button><button class="pos"></button>`);
   if (p.clip) { const t = document.createElement('span'), d = Math.max(1, Math.round(p.clip.dur)); t.className = 'len'; t.textContent = `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}`; t.title = 'Video'; li.append(t); }
   return li;
 }
 const countText = () => { const v = photos.filter(p => p.clip).length, f = photos.length - v;
-  return [f && `${f} ${f === 1 ? 'Foto' : 'Fotos'}`, v && `${v} ${v === 1 ? 'Video' : 'Videos'}`].filter(Boolean).join(', '); };
+  return [f && `${f} ${f === 1 ? T('photo', 'Foto') : T('photos', 'Fotos')}`, v && `${v} ${v === 1 ? T('video', 'Video') : T('videos', 'Videos')}`].filter(Boolean).join(', '); };
 function changed(save = true) {
   finished = null; if (view === 'home') { redraw(); if (save) remember(); return; }
   const S = STYLES[view], h0 = hold[view], color = colors[view];
@@ -567,26 +674,30 @@ function changed(save = true) {
   const n = photos.length, set = photos.map(tile), z = isZ();
   [...$('list').children].forEach(li => set.includes(li) || li.remove());
   set.forEach((li, i) => { if ($('list').children[i] !== li) $('list').insertBefore(li, $('list').children[i] || null);
-    li.children[1].ariaLabel = `Bild ${i + 1} verschieben, mit Pfeiltasten`; li.children[2].ariaLabel = `Bild ${i + 1} entfernen`;
-    const b = li.children[3]; b.hidden = view === 'm' && !photos[i].clip; b.ariaLabel = `Bild ${i + 1} anpassen`; });
-  $('status').textContent = n ? `${countText()}. Zum Sortieren ziehen.` : `Noch leer. Gut passen etwa ${S.ref} Fotos oder Videos.`;
+    li.children[1].ariaLabel = T(`Move picture ${i + 1}, use the arrow keys`, `Bild ${i + 1} verschieben, mit Pfeiltasten`); li.children[2].ariaLabel = T(`Remove picture ${i + 1}`, `Bild ${i + 1} entfernen`);
+    const b = li.children[3]; b.hidden = view === 'm' && !photos[i].clip; b.textContent = T('Adjust', 'Anpassen'); b.ariaLabel = T(`Adjust picture ${i + 1}`, `Bild ${i + 1} anpassen`); });
+  $('status').textContent = n ? `${countText()}. ${T('Drag to reorder.', 'Zum Sortieren ziehen.')}` : T(`Nothing here yet. About ${S.ref} photos or videos work well.`, `Noch leer. Gut passen etwa ${S.ref} Fotos oder Videos.`);
   $('undo').hidden = !trash; $('clear').hidden = !n;
   document.querySelectorAll('[data-for]').forEach(e => e.hidden = !e.dataset.for.includes(view));
-  $('style').textContent = S.name; $('reset').textContent = 'Zurücksetzen';
-  $('months').querySelectorAll('button').forEach(b => b.ariaPressed = String(b.dataset.l === grid.months));
+  $('style').textContent = T(...S.name); $('reset').textContent = T('Reset', 'Zurücksetzen');
+  $('months').querySelectorAll('button').forEach(b => b.ariaPressed = String(b.dataset.l === months()));
   if (color) $('color').value = color; $('speed').min = S.min; $('speed').max = Math.max(h0, S.max * (!z && photos.some(p => p.clip) ? 3 : 1));   // mit Videos sind auch lange Abschnitte sinnvoll
   $('speed').value = h0;
   if ($('left').value !== zoom.left) $('left').value = zoom.left; if ($('right').value !== zoom.right) $('right').value = zoom.right;
-  const num = (v, d) => v.toLocaleString('de', {maximumFractionDigits: d});
-  $('speedOut').textContent = z ? `${num(h0 / FPS, 2)} Sekunden pro Schritt, 8 Schritte pro Foto` : `${num(h0 / FPS, 2)} Sekunden pro Bild`;
+  const num = (v, d) => v.toLocaleString(lang, {maximumFractionDigits: d});
+  $('speedOut').textContent = z ? T(`${num(h0 / FPS, 2)} seconds per step, 8 steps per photo`, `${num(h0 / FPS, 2)} Sekunden pro Schritt, 8 Schritte pro Foto`) : T(`${num(h0 / FPS, 2)} seconds per picture`, `${num(h0 / FPS, 2)} Sekunden pro Bild`);
   $('colors').querySelectorAll('button').forEach(b => b.ariaPressed = String(b.dataset.c === color));
   $('format').querySelectorAll('button').forEach(b => b.ariaPressed = String(b.dataset.f === zoom.format));
   const [w, h] = size(), pv = $('preview'); pv.classList.toggle('wide', w > h); pv.classList.toggle('place', !!placing);
   if (pv.width !== w / 1.5) { pv.width = w / 1.5; pv.height = h / 1.5; }
   const sec = num(length(n || 1) / FPS, 1), loops = view === 'm' ? timing(n || 1, h0).loops : 0;
-  $('info').textContent = placing ? 'Zieh das kleine Bild an die Stelle, an der es gut passt.' : !n ? 'Beispielbilder. Füg Fotos oder Videos hinzu, dann erscheinen sie hier.'
-    : n < need() ? 'Für diesen Stil brauchst du mindestens 2 Fotos oder Videos.' : S.max12 && n < 12 ? `${sec} Sekunden. Für alle 12 Monate ${n === 11 ? 'fehlt noch 1 Bild' : `fehlen noch ${12 - n} Bilder`}.` : S.max12 && n > 12 ? `${sec} Sekunden. Nur die ersten 12 kommen ins Video.`
-    : !loops ? `${sec} Sekunden` : `${sec} Sekunden, ${loops === 1 ? 'ein Durchlauf' : loops + ' Durchläufe'}`;
+  const secs = T(`${sec} seconds`, `${sec} Sekunden`), miss = 12 - n;
+  $('info').textContent = placing ? T('Drag the small picture to a spot where it fits.', 'Zieh das kleine Bild an die Stelle, an der es gut passt.')
+    : !n ? T('Sample pictures. Add photos or videos and they show up here.', 'Beispielbilder. Füg Fotos oder Videos hinzu, dann erscheinen sie hier.')
+    : n < need() ? T('This style needs at least 2 photos or videos.', 'Für diesen Stil brauchst du mindestens 2 Fotos oder Videos.')
+    : S.max12 && miss > 0 ? `${secs}. ${miss === 1 ? T('Add 1 more picture for all 12 months.', 'Für alle 12 Monate fehlt noch 1 Bild.') : T(`Add ${miss} more pictures for all 12 months.`, `Für alle 12 Monate fehlen noch ${miss} Bilder.`)}`
+    : S.max12 && miss < 0 ? `${secs}. ${T('Only the first 12 are used.', 'Nur die ersten 12 kommen ins Video.')}`
+    : !loops ? secs : `${secs}, ${loops === 1 ? T('one loop', 'ein Durchlauf') : T(`${loops} loops`, `${loops} Durchläufe`)}`;
   label(); $('save').disabled = busy || n < need(); if (!busy) $('msg').textContent = '';
   redraw();
   if (save) remember();
@@ -620,7 +731,7 @@ function show(cv, kind, f, sample) {
     once(i, () => paint(cv, imgs[i], bg));
   } else {
     const imgs = own ? photos.map(live) : mixed.slice(0, S.demo), k = f % S.frames(imgs.length, h);
-    once(k, () => paintStyle(cv, kind, imgs, k, h, bg, sample ? {months: 'de'} : {...grid, focus: own && photos.map(p => p.focus)}));
+    once(k, () => paintStyle(cv, kind, imgs, k, h, bg, sample ? {months: lang} : {months: months(), focus: own && photos.map(p => p.focus)}));
   }
 }
 function tick(now) {
@@ -645,11 +756,11 @@ function drawCrop() {
   c.fillStyle = '#19070fa6'; c.beginPath(); c.rect(0, 0, out.width, out.height); c.rect(x * k, y * k, sw * k, sh * k); c.fill('evenodd');
   c.strokeStyle = '#fff'; c.lineWidth = 6; c.strokeRect(x * k + 3, y * k + 3, sw * k - 6, sh * k - 6);
 }
-const clock10 = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0').replace('.', ',')}`;
+const clock10 = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0').replace('.', T('.', ','))}`;
 function fillAdjust() {
   const p = editing, can = canCrop(p), clip = p.clip;
-  $('adjustTitle').textContent = clip ? 'Video anpassen' : 'Foto anpassen';
-  $('adjustHint').textContent = can ? 'Zieh den hellen Rahmen dorthin, wo das Wichtigste zu sehen ist.' : `Hier ist ${clip ? 'dein Video' : 'dein Foto'} ganz zu sehen.`;
+  $('adjustTitle').textContent = clip ? T('Adjust video', 'Video anpassen') : T('Adjust photo', 'Foto anpassen');
+  $('adjustHint').textContent = can ? T('Drag the bright frame to the most important part.', 'Zieh den hellen Rahmen dorthin, wo das Wichtigste zu sehen ist.') : clip ? T('Your video is fully visible in this style.', 'Hier ist dein Video ganz zu sehen.') : T('Your photo is fully visible in this style.', 'Hier ist dein Foto ganz zu sehen.');
   $('crop').classList.toggle('can', can); $('startBox').hidden = !clip; $('pos').hidden = !isZ() || photos.indexOf(p) < 1;
   if (clip) { $('start').max = Math.max(0, clip.dur - .3).toFixed(1); $('start').value = p.start; $('startOut').textContent = clock10(p.start); }
   drawCrop();
@@ -665,7 +776,7 @@ function still(p) {
   const late = setTimeout(end, 1500, false); v.onseeked = () => end(true); v.currentTime = t + .001;
 }
 const aim = (x, y) => { editing.focus = [x, y].map(v => Math.min(1, Math.max(0, v))); drawCrop(); };
-const setPlay = v => { if (v && placing) { placing = null; changed(false); } playing = v; $('play').textContent = v ? 'Pause' : 'Abspielen'; };
+const setPlay = v => { if (v && placing) { placing = null; changed(false); } playing = v; $('play').textContent = v ? 'Pause' : T('Play', 'Abspielen'); };
 
 /* ---------- Video erstellen ---------- */
 /* Größte Fläche in Videopixeln, die ein Bild in diesem Stil füllt. Kleiner rechnen spart am Handy viel Zeit. */
@@ -679,7 +790,7 @@ async function encode(onProgress) {
     try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) { pick = {cfg, name}; break; } } catch {}
   }
   if (!pick) throw {code: 'nocodec'};
-  const list = [...photos], imgs = list.map(p => shrink(p.cv, Math.max(p.cv.width, p.cv.height) * fitTo(p.cv.width, p.cv.height, AREA[view]))), set = sceneSet(), kind = view, bg = colors[kind], h = hold[kind], opt = {...grid, focus: list.map(p => p.focus)}, frames = length(list.length), {left, right} = zoom;
+  const list = [...photos], imgs = list.map(p => shrink(p.cv, Math.max(p.cv.width, p.cv.height) * fitTo(p.cv.width, p.cv.height, AREA[view]))), set = sceneSet(), kind = view, bg = colors[kind], h = hold[kind], opt = {months: months(), focus: list.map(p => p.focus)}, frames = length(list.length), {left, right} = zoom;
   const big = {};   // nur die zwei gerade sichtbaren Fotos in voller Größe halten
   await document.fonts.load(z ? '40px Outfit' : '800 15px Gabarito').catch(() => {});
   const target = new Mp4Muxer.ArrayBufferTarget();
@@ -721,21 +832,22 @@ const hosted = self.claude?.use ? claude.use('downloads') : null;
 /* Handy: Teilen-Menü, denn dort lässt sich das Video in „Fotos“ sichern. Es darf nur direkt nach einem Tippen öffnen. */
 const asShare = out => new File([out.blob], out.filename, {type: 'video/mp4'});
 const phone = !hosted && matchMedia('(pointer:coarse)').matches && (() => { try { return !!navigator.canShare?.({files: [asShare({blob: new Blob(['x']), filename: 'a.mp4'})]}); } catch { return false; } })();
-const label = () => { const ready = phone && !!finished?.blob; $('save').textContent = ready ? 'Teilen oder sichern' : 'Video speichern'; $('asFile').hidden = !ready; };
+const label = () => { const ready = phone && !!finished?.blob; $('save').textContent = ready ? T('Share or save', 'Teilen oder sichern') : T('Save video', 'Video speichern'); $('asFile').hidden = !ready; };
 async function deliver({blob, filename}) {
   if (hosted) { const d = await hosted; if (!d) throw {code: 'unavailable'}; await d.save({filename, data: blob}); return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 const ERR = {
-  AbortError: 'Noch nicht gesichert. Tippe auf „Teilen oder sichern“, wenn du es doch möchtest.',
-  NotAllowedError: 'Das Teilen-Menü ging nicht auf. Tippe noch einmal darauf oder nimm „Als Datei laden“.',
-  loader: 'Der Videoleser konnte nicht geladen werden. Prüf deine Internetverbindung und versuch es noch einmal.',
-  nocodec: 'Dieser Browser kann keine Videos erstellen. Öffne die Seite in einem aktuellen Chrome, Edge oder Safari.',
-  declined: 'Nicht gespeichert. Tippe noch einmal auf „Video speichern“, wenn du es doch möchtest.',
-  rate_limited: 'Es ist schon eine Speicheranfrage offen. Warte kurz und versuch es noch einmal.',
-  host_unavailable: 'Die App kann keine Dateien speichern. Öffne die Seite im Browser.',
-  unavailable: 'Speichern ist in dieser Ansicht leider nicht möglich.'
+  AbortError: ['Not saved yet. Tap “Share or save” if you still want to.', 'Noch nicht gesichert. Tippe auf „Teilen oder sichern“, wenn du es doch möchtest.'],
+  NotAllowedError: ['The share menu didn’t open. Tap it again or use “Download as a file”.', 'Das Teilen-Menü ging nicht auf. Tippe noch einmal darauf oder nimm „Als Datei laden“.'],
+  loader: ['The video reader couldn’t be loaded. Check your internet connection and try again.', 'Der Videoleser konnte nicht geladen werden. Prüf deine Internetverbindung und versuch es noch einmal.'],
+  nocodec: ['This browser can’t create videos. Open the site in a current version of Chrome, Edge or Safari.', 'Dieser Browser kann keine Videos erstellen. Öffne die Seite in einem aktuellen Chrome, Edge oder Safari.'],
+  declined: ['Not saved. Tap “Save video” again if you still want to.', 'Nicht gespeichert. Tippe noch einmal auf „Video speichern“, wenn du es doch möchtest.'],
+  rate_limited: ['A save request is already open. Wait a moment and try again.', 'Es ist schon eine Speicheranfrage offen. Warte kurz und versuch es noch einmal.'],
+  host_unavailable: ['The app can’t save files. Open the site in your browser.', 'Die App kann keine Dateien speichern. Öffne die Seite im Browser.'],
+  unavailable: ['Saving isn’t possible in this view.', 'Speichern ist in dieser Ansicht leider nicht möglich.'],
+  other: ['That didn’t work. Please try again.', 'Das hat nicht geklappt. Versuch es bitte noch einmal.']
 };
 async function save(asFile = false) {
   if (busy || photos.length < need()) return;
@@ -745,20 +857,20 @@ async function save(asFile = false) {
     const had = !!finished?.blob; let out = finished;
     if (!out) {
       navigator.wakeLock?.request('screen').then(l => busy ? awake = l : l.release(), () => {});   // Bildschirm anlassen
-      $('bar').hidden = false; $('msg').textContent = 'Video wird erstellt. Lass die Seite so lange offen.';
+      $('bar').hidden = false; $('msg').textContent = T('Creating your video. Keep this page open until it’s done.', 'Video wird erstellt. Lass die Seite so lange offen.');
       const mark = finished = {}; 
       out = await encode(v => $('bar').value = v);
       if (finished === mark) finished = out;
     }
-    $('bar').hidden = true; $('msg').textContent = 'Video ist fertig';
+    $('bar').hidden = true; $('msg').textContent = T('Your video is ready', 'Video ist fertig');
     const sharing = phone && asFile !== true;
-    if (sharing && !had) text = 'Fertig. Tippe auf „Teilen oder sichern“. Am iPhone wählst du dort „Video sichern“, dann liegt es in deinen Fotos.';
-    else if (sharing) { await navigator.share({files: [asShare(out)]}); countVideo(out); text = 'Erledigt. Den Sound wählst du beim Posten.'; }
+    if (sharing && !had) text = T('Done. Tap “Share or save”. On iPhone, choose “Save Video” there and it lands in your photos.', 'Fertig. Tippe auf „Teilen oder sichern“. Am iPhone wählst du dort „Video sichern“, dann liegt es in deinen Fotos.');
+    else if (sharing) { await navigator.share({files: [asShare(out)]}); countVideo(out); text = T('All done. Pick a sound when you post it.', 'Erledigt. Den Sound wählst du beim Posten.'); }
     else { await deliver(out); countVideo(out); text = 'ok'; }
-    if (text === 'ok') text = out.avc ? 'Gespeichert. Den Sound wählst du beim Posten.' : 'Gespeichert, aber im Format VP9. Falls die App es ablehnt, erstelle das Video in Chrome, Edge oder Safari.';
+    if (text === 'ok') text = out.avc ? T('Saved. Pick a sound when you post it.', 'Gespeichert. Den Sound wählst du beim Posten.') : T('Saved, but in VP9 format. If the app rejects it, create the video in Chrome, Edge or Safari.', 'Gespeichert, aber im Format VP9. Falls die App es ablehnt, erstelle das Video in Chrome, Edge oder Safari.');
   } catch (e) {
     if (finished && !finished.blob) finished = null;
-    text = ERR[e?.code] || ERR[e?.name] || 'Das hat nicht geklappt. Versuch es bitte noch einmal.'; console.error(e);
+    text = T(...(ERR[e?.code] || ERR[e?.name] || ERR.other)); console.error(e);
   }
   awake?.release().catch(() => {}); busy = false; label(); $('bar').hidden = true; $('bar').value = 0; $('save').disabled = photos.length < need(); $('msg').textContent = text;
 }
@@ -767,20 +879,23 @@ async function save(asFile = false) {
    Adresse der Web-App aus google/Code.gs. Leer = beides ist ausgeblendet. */
 const BOARD = 'https://script.google.com/macros/s/AKfycbzLZYNqkoOL34XExFPFGLQss-51og-j2ynKbhHY-rw_Jh0xRJ9Ww0sw4pJcWNXDXsWKdQ/exec';
 const ask = data => fetch(BOARD, {signal: AbortSignal.timeout?.(20000), ...(data && {method: 'POST', body: new URLSearchParams(data)})}).then(r => r.json());
-const showCount = r => { if (!(r?.videos > 0)) return; $('count').innerHTML = `Schon <b>${Number(r.videos).toLocaleString('de')}</b> ${r.videos === 1 ? 'Video' : 'Videos'} erstellt`; $('count').hidden = false; };
+let total = 0;
+const showCount = r => { total = Number(r?.videos) || total; if (total < 1) return; const b = `<b>${total.toLocaleString(lang)}</b>`;
+  $('count').innerHTML = T(`${b} ${total === 1 ? 'video' : 'videos'} created so far`, `Schon ${b} ${total === 1 ? 'Video' : 'Videos'} erstellt`); $('count').hidden = false; };
 /* Jedes fertige Video zählt einmal, sobald es gespeichert oder geteilt wurde */
 const countVideo = out => { if (!BOARD || out.counted) return; out.counted = true; ask({art: 'video'}).then(showCount, () => {}); };
 if (BOARD) { $('ideas').hidden = $('toIdeas').hidden = $('lastNext').hidden = false; ask().then(showCount, () => {}); }
 $('ideaForm').onsubmit = async e => {
-  e.preventDefault(); const f = e.target, data = Object.fromEntries(new FormData(f)); if (!data.idee.trim()) { $('ideaMsg').textContent = 'Schreib zuerst deine Idee in das Feld.'; return; }
-  $('ideaSend').disabled = true; $('ideaMsg').textContent = 'Wird geschickt';
-  try { if (!(await ask({art: 'idee', ...data})).ok) throw 0; f.reset(); $('ideaMsg').textContent = 'Danke! Deine Idee ist angekommen.'; }
-  catch { $('ideaMsg').textContent = 'Das hat nicht geklappt. Versuch es später noch einmal.'; }
+  e.preventDefault(); const f = e.target, data = Object.fromEntries(new FormData(f)); if (!data.idee.trim()) { $('ideaMsg').textContent = T('Write your idea in the box first.', 'Schreib zuerst deine Idee in das Feld.'); return; }
+  $('ideaSend').disabled = true; $('ideaMsg').textContent = T('Sending', 'Wird geschickt');
+  try { if (!(await ask({art: 'idee', ...data})).ok) throw 0; f.reset(); $('ideaMsg').textContent = T('Thank you! Your idea has arrived.', 'Danke! Deine Idee ist angekommen.'); }
+  catch { $('ideaMsg').textContent = T('That didn’t work. Please try again later.', 'Das hat nicht geklappt. Versuch es später noch einmal.'); }
   $('ideaSend').disabled = false;
 };
 
 /* ---------- Bedienung ---------- */
-$('colors').innerHTML = COLORS.map(([c, n]) => `<button data-c="${c}" aria-label="${n}" title="${n}" style="background:${c}"></button>`).join('');
+const swatches = () => $('colors').innerHTML = COLORS.map(([c, ...n]) => `<button data-c="${c}" aria-label="${T(...n)}" title="${T(...n)}" style="background:${c}"></button>`).join('');
+swatches();
 $('colors').onclick = e => { const c = e.target.dataset.c; if (c) { colors[view] = c; changed(); } };
 $('color').oninput = e => { colors[view] = e.target.value; changed(); };
 $('speed').oninput = e => { hold[view] = +e.target.value; changed(); };
@@ -788,7 +903,7 @@ $('reset').onclick = () => { hold[view] = STYLES[view].hold; colors[view] = STYL
 $('left').oninput = e => { zoom.left = e.target.value; changed(); };
 $('right').oninput = e => { zoom.right = e.target.value; changed(); };
 $('format').onclick = e => { const f = e.target.dataset.f; if (f) { zoom.format = f; changed(); } };
-$('months').onclick = e => { const l = e.target.dataset.l; if (l !== undefined) { grid.months = l; changed(); } };
+$('months').onclick = e => { const l = e.target.dataset.l; if (l !== undefined) { grid.labels = l; changed(); } };
 $('file').onchange = e => { add(e.target.files); e.target.value = ''; };
 $('play').onclick = () => setPlay(!playing);
 /* Kachel in der Vorschau verschieben: per Zeiger oder Pfeiltasten */
@@ -842,6 +957,11 @@ addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('
 const route = () => { const from = view; view = Object.keys(STYLES).find(k => STYLES[k].hash === location.hash) || 'home'; $('home').hidden = view !== 'home'; $('editor').hidden = view === 'home'; clock = 0; syncClips(null); changed(false);
   if (view === 'home' && from !== 'home') $('part-' + from).scrollIntoView(); else scrollTo(0, 0); };
 document.querySelectorAll('[data-to]').forEach(b => b.onclick = () => $(b.dataset.to).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}));
+document.addEventListener('click', e => { const l = e.target.closest?.('[data-lang]')?.dataset.lang; if (!l || l === lang) return;
+  lang = l; try { localStorage.setItem('sprache', l); } catch {}
+  const keep = view === 'g' && grid.labels === null ? null : finished, msg = busy && T('Creating your video. Keep this page open until it’s done.', 'Video wird erstellt. Lass die Seite so lange offen.');
+  applyLang(); swatches(); showCount(); $('ideaMsg').textContent = ''; $('play').textContent = playing ? 'Pause' : T('Play', 'Abspielen');
+  changed(false); finished = keep; label(); if (msg) $('msg').textContent = msg; });
 /* Begrüßung nur beim ersten Besuch der Startseite */
 const met = () => { try { return localStorage.getItem('begruesst'); } catch { return null; } };
 $('helloDone').onclick = () => $('hello').close();

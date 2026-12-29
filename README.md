@@ -13,6 +13,8 @@ Website, die aus eigenen Fotos und Videoclips kurze Videos (MP4, ohne Ton) erste
 
 Stil wählen, Fotos und Videos hinzufügen und sortieren, anpassen, Video speichern. Alles läuft im Browser, nichts wird hochgeladen.
 
+Die Seite startet auf Englisch, oben rechts lässt sich Deutsch wählen. Die englischen Texte stehen im HTML, die deutschen in `DE` und den `T(...)`-Aufrufen in `index.html`.
+
 Zum lokalen Ausprobieren `index.html` in einem aktuellen Chrome, Edge oder Safari öffnen.
 
 Erstellt von [@jien.wng](https://www.instagram.com/jien.wng/). Das Video schreibt [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT-Lizenz, siehe `lib/mp4-muxer.LICENSE`). Videoclips liest [Mediabunny](https://github.com/Vanilagy/mediabunny) (MPL-2.0, siehe `lib/mediabunny.LICENSE`). Die Schriften Gabarito und Outfit (SIL OFL 1.1) liegen in `lib/fonts`.
