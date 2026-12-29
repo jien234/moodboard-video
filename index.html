@@ -45,7 +45,7 @@ canvas{display:block;max-width:100%}
 #part-g{background:#7cc6ff}#part-p{background:#c9a7ff}#part-f{background:#ff6a1f}#part-s{background:#fff7dc}
 #part-z{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);background:var(--yellow)}
 #home{position:relative}
-#home h1{position:absolute;top:24px;left:max(5vw,16px,calc((100vw - 1160px)/2));font-size:20px;z-index:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .part h2{font-size:clamp(36px,5.4vw,52px)}
 #part-z h2{font-size:clamp(34px,4.4vw,48px);overflow-wrap:anywhere;hyphens:manual}
 .part p{max-width:38ch;margin:16px 0 0}
@@ -59,6 +59,8 @@ canvas{display:block;max-width:100%}
 /* Zähler oben, Ideen unten: nur sichtbar, wenn die Google-Tabelle verbunden ist */
 #top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;height:44px;padding:0 max(5vw,16px,calc((100vw - 1160px)/2));background:var(--ink);color:#fff;font-size:16px}
 #top :focus-visible{outline-color:#fff;outline-offset:-3px}
+#brand{color:#fff;text-decoration:none;font-size:23px;font-weight:800;line-height:44px;white-space:nowrap}
+#count{position:absolute;top:16px;left:max(5vw,16px,calc((100vw - 1160px)/2));z-index:1;margin:0;max-width:none;padding:4px 14px;border-radius:999px;background:var(--ink);color:#fff;font-size:16px;white-space:nowrap}
 #count b{color:var(--yellow);font-weight:800}
 .lang{display:flex;margin-left:auto}
 .lang button{min-width:44px;height:44px;padding:0;border:0;background:none;font-size:16px}
@@ -68,7 +70,7 @@ canvas{display:block;max-width:100%}
 #hello h2{padding-right:92px}
 html{scroll-padding-top:44px}
 #toIdeas{position:absolute;top:12px;right:max(calc(5vw - 12px),4px,calc((100vw - 1160px)/2 - 12px));z-index:1;font-weight:800}
-@media(max-width:365px){#home h1{font-size:16px}#toIdeas{font-size:15px;padding-inline:8px}}
+@media(max-width:365px){#count{left:12px;padding-inline:10px;font-size:14px}#toIdeas{font-size:14px;padding-inline:8px}}
 #ideas{scroll-snap-align:start;padding:64px max(5vw,16px,calc((100vw - 1160px)/2));background:var(--pink)}
 #ideas h2{font-size:clamp(28px,4vw,40px)}
 #ideas p{max-width:52ch;margin:12px 0 0}
@@ -156,9 +158,10 @@ footer a:focus-visible{outline-color:#fff}
 </style>
 </head>
 <body>
-<header id="top"><span id="count" hidden></span><span class="lang" role="group" aria-label="Language / Sprache"><button data-lang="en" lang="en" aria-label="English">EN</button><button data-lang="de" lang="de" aria-label="Deutsch">DE</button></span></header>
+<header id="top"><a id="brand" href="#start">Jien’s Photobooth</a><span class="lang" role="group" aria-label="Language / Sprache"><button data-lang="en" lang="en" aria-label="English">EN</button><button data-lang="de" lang="de" aria-label="Deutsch">DE</button></span></header>
 <main id="home">
-  <h1>Jien’s Photobooth</h1>
+  <h1 class="sr">Jien’s Photobooth</h1>
+  <p id="count" hidden></p>
   <section class="part l" id="part-m">
     <button class="quiet" id="toIdeas" data-to="ideas" hidden>Send an idea</button>
     <div>
@@ -957,6 +960,7 @@ addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('
 const route = () => { const from = view; view = Object.keys(STYLES).find(k => STYLES[k].hash === location.hash) || 'home'; $('home').hidden = view !== 'home'; $('editor').hidden = view === 'home'; clock = 0; syncClips(null); changed(false);
   if (view === 'home' && from !== 'home') $('part-' + from).scrollIntoView(); else scrollTo(0, 0); };
 document.querySelectorAll('[data-to]').forEach(b => b.onclick = () => $(b.dataset.to).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}));
+$('brand').onclick = () => { if (view === 'home') scrollTo({top: 0}); };
 document.addEventListener('click', e => { const l = e.target.closest?.('[data-lang]')?.dataset.lang; if (!l || l === lang) return;
   lang = l; try { localStorage.setItem('sprache', l); } catch {}
   const keep = view === 'g' && grid.labels === null ? null : finished, msg = busy && T('Creating your video. Keep this page open until it’s done.', 'Video wird erstellt. Lass die Seite so lange offen.');
