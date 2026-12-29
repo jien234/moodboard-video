@@ -103,9 +103,13 @@ html{scroll-padding-top:44px}
 #list .len{position:absolute;left:6px;top:44px;padding:2px 7px;border-radius:7px;background:var(--ink);color:#fff;font-size:13px;pointer-events:none}
 #list .pos{inset:auto 6px 6px;width:auto;height:36px;padding:0;border-radius:9px;background:#fff;font-size:15px}
 #list .pos::after{content:"";position:absolute;inset:-6px}
-#adjust,#hello{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:24px;padding:20px;background:#fff;color:var(--ink);overflow:auto}
-#adjust::backdrop,#hello::backdrop{background:#19070fb3}
+#adjust,#hello,#thanks{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:24px;padding:20px;background:#fff;color:var(--ink);overflow:auto}
+#adjust::backdrop,#hello::backdrop,#thanks::backdrop{background:#19070fb3}
 #hello{padding:28px 24px 24px}
+#thanks{max-width:380px;padding:28px 24px 16px;text-align:center}
+#thanks h2{font-size:28px}
+#thanks p{margin:12px 0 20px}
+#thanks .btn{display:flex;align-items:center;justify-content:center;margin-bottom:8px}
 #hello h2{font-size:32px}
 #hello p,#hello ol{margin:12px 0 0}
 #hello ol{padding-left:22px}
@@ -225,7 +229,7 @@ footer a:focus-visible{outline-color:#fff}
   </section>
   <section id="ideas" hidden>
     <h2>Got an idea?</h2>
-    <p>Which style should I build next? Tell me what you’d like to see.</p>
+    <p>Which style should I build next? Tell me what you’d like to see. If I build your idea, I’ll mention you in my reel. Just leave your Instagram name.</p>
     <form id="ideaForm">
       <label>Your idea<textarea name="idee" maxlength="500" required></textarea></label>
       <label>Your Instagram name (optional)<input name="insta" maxlength="31" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@yourname"></label>
@@ -288,6 +292,13 @@ footer a:focus-visible{outline-color:#fff}
   <button class="btn" id="helloDone" autofocus>Continue</button>
 </dialog>
 
+<dialog id="thanks" aria-labelledby="thanksTitle">
+  <h2 id="thanksTitle">Your video is done!</h2>
+  <p>Do you like it? Then I’d be happy if you follow me on Insta and tag me in your post.</p>
+  <a class="btn" id="follow" href="https://www.instagram.com/jien.wng/" target="_blank" rel="noopener">Follow @jien.wng</a>
+  <button class="quiet" id="thanksDone">Not now</button>
+</dialog>
+
 <dialog id="adjust" aria-labelledby="adjustTitle">
   <h2 id="adjustTitle"></h2>
   <p id="adjustHint"></p>
@@ -336,7 +347,11 @@ const DE = {
  "Create a scrapbook": "Scrapbook erstellen",
  "Next: Your idea": "Weiter: Deine Idee",
  "Got an idea?": "Hast du eine Idee?",
- "Which style should I build next? Tell me what you’d like to see.": "Welchen Stil soll ich als Nächstes bauen? Schreib mir, was du dir wünschst.",
+ "Which style should I build next? Tell me what you’d like to see. If I build your idea, I’ll mention you in my reel. Just leave your Instagram name.": "Welchen Stil soll ich als Nächstes bauen? Schreib mir, was du dir wünschst. Wenn ich deine Idee umsetze, nenne ich dich in meinem Reel. Lass dafür einfach deinen Instanamen da.",
+ "Your video is done!": "Dein Video ist fertig!",
+ "Do you like it? Then I’d be happy if you follow me on Insta and tag me in your post.": "Gefällt es dir? Dann freue ich mich, wenn du mir auf Insta folgst und mich in deinem Post markierst.",
+ "Follow @jien.wng": "@jien.wng folgen",
+ "Not now": "Jetzt nicht",
  "Your idea": "Deine Idee",
  "Your Instagram name (optional)": "Dein Instaname (freiwillig)",
  "Please leave empty": "Bitte frei lassen",
@@ -868,8 +883,8 @@ async function save(asFile = false) {
     $('bar').hidden = true; $('msg').textContent = T('Your video is ready', 'Video ist fertig');
     const sharing = phone && asFile !== true;
     if (sharing && !had) text = T('Done. Tap “Share or save”. On iPhone, choose “Save Video” there and it lands in your photos.', 'Fertig. Tippe auf „Teilen oder sichern“. Am iPhone wählst du dort „Video sichern“, dann liegt es in deinen Fotos.');
-    else if (sharing) { await navigator.share({files: [asShare(out)]}); countVideo(out); text = T('All done. Pick a sound when you post it.', 'Erledigt. Den Sound wählst du beim Posten.'); }
-    else { await deliver(out); countVideo(out); text = 'ok'; }
+    else if (sharing) { await navigator.share({files: [asShare(out)]}); countVideo(out); thank(out); text = T('All done. Pick a sound when you post it.', 'Erledigt. Den Sound wählst du beim Posten.'); }
+    else { await deliver(out); countVideo(out); thank(out); text = 'ok'; }
     if (text === 'ok') text = out.avc ? T('Saved. Pick a sound when you post it.', 'Gespeichert. Den Sound wählst du beim Posten.') : T('Saved, but in VP9 format. If the app rejects it, create the video in Chrome, Edge or Safari.', 'Gespeichert, aber im Format VP9. Falls die App es ablehnt, erstelle das Video in Chrome, Edge oder Safari.');
   } catch (e) {
     if (finished && !finished.blob) finished = null;
@@ -886,6 +901,12 @@ let total = 0;
 const showCount = r => { total = Number(r?.videos) || total; if (total < 1) return; const b = `<b>${total.toLocaleString(lang)}</b>`;
   $('count').innerHTML = T(`${b} ${total === 1 ? 'video' : 'videos'} created so far`, `Schon ${b} ${total === 1 ? 'Video' : 'Videos'} erstellt`); $('count').hidden = false; };
 /* Jedes fertige Video zählt einmal, sobald es gespeichert oder geteilt wurde */
+/* Nach dem Speichern einmal pro Video um ein Follow bitten, nicht mehr nach einem Klick auf „folgen“ */
+const thank = out => { try { if (localStorage.getItem('folgt')) return; } catch {} if (out.thanked) return; out.thanked = true;
+  setTimeout(() => { if (!document.querySelector('dialog[open]')) $('thanks').showModal(); }, 700); };
+$('thanksDone').onclick = () => $('thanks').close();
+$('thanks').onclick = e => { if (e.target === $('thanks')) $('thanks').close(); };
+$('follow').onclick = () => { try { localStorage.setItem('folgt', '1'); } catch {} $('thanks').close(); };
 const countVideo = out => { if (!BOARD || out.counted) return; out.counted = true; ask({art: 'video'}).then(showCount, () => {}); };
 if (BOARD) { $('ideas').hidden = $('toIdeas').hidden = $('lastNext').hidden = false; ask().then(showCount, () => {}); }
 $('ideaForm').onsubmit = async e => {
