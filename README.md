@@ -9,7 +9,7 @@ Website, die aus eigenen Fotos und Videoclips kurze Videos (MP4, ohne Ton) erste
 - **Filmstreifen:** Fotos laufen als Filmrolle durchs Bild
 - **Scrapbook:** Fotos mit Papierrand und Klebeband auf einer Heftseite
 
-**Website:** https://jien234.github.io/moodboard-video/
+**Website:** https://jiens-photobooth.pages.dev/ (Cloudflare Pages, veröffentlicht automatisch den Stand von `main`)
 
 Stil wählen, Fotos und Videos hinzufügen und sortieren, anpassen, Video speichern. Alles läuft im Browser, nichts wird hochgeladen.
 
