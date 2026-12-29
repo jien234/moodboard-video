@@ -5,7 +5,7 @@ Website, die aus eigenen Fotos und Videoclips kurze Videos (MP4, ohne Ton) erste
 - **Moodboard:** schnelle Schnitte auf farbigem Hintergrund, 9:16
 - **Jahresrückblick:** jedes Foto schrumpft in das nächste hinein, mit eigenem Text, 16:9 oder 9:16
 - **12-Monate-Raster:** ein Raster füllt sich von Januar bis Dezember
-- **Polaroid-Stapel:** Fotos fallen mit weißem Rahmen auf einen Stapel
+- **Polaroid-Stapel:** Fotos fallen mit weißem Rahmen auf einen Stapel, jedes auf Wunsch mit eigenem Text
 - **Filmstreifen:** Fotos laufen als Filmrolle durchs Bild
 - **Scrapbook:** Fotos mit Papierrand und Klebeband auf einer Heftseite
 
@@ -17,4 +17,4 @@ Die Seite startet auf Englisch, oben rechts lässt sich Deutsch wählen. Die eng
 
 Zum lokalen Ausprobieren `index.html` in einem aktuellen Chrome, Edge oder Safari öffnen.
 
-Erstellt von [@jien.wng](https://www.instagram.com/jien.wng/). Das Video schreibt [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT-Lizenz, siehe `lib/mp4-muxer.LICENSE`). Videoclips liest [Mediabunny](https://github.com/Vanilagy/mediabunny) (MPL-2.0, siehe `lib/mediabunny.LICENSE`). Die Schriften Gabarito und Outfit (SIL OFL 1.1) liegen in `lib/fonts`.
+Erstellt von [@jien.wng](https://www.instagram.com/jien.wng/). Das Video schreibt [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT-Lizenz, siehe `lib/mp4-muxer.LICENSE`). Videoclips liest [Mediabunny](https://github.com/Vanilagy/mediabunny) (MPL-2.0, siehe `lib/mediabunny.LICENSE`). Die Schriften Gabarito, Outfit und Caveat (SIL OFL 1.1) liegen in `lib/fonts`.

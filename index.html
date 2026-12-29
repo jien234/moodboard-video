@@ -143,6 +143,7 @@ legend{float:left;padding:0;width:100%;margin-bottom:8px}
 .seg button{min-height:44px;padding:6px 18px;border:2px solid var(--line);border-radius:12px;background:none}
 .seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .texts{clear:both;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#noteBox input{padding:4px 14px;border:2px solid var(--line);border-radius:12px;background:#fff}
 .texts input{display:block;width:100%;min-height:48px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:#fff}
 .stage p{margin:0;text-align:center;max-width:36ch;line-height:1.35}
 .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
@@ -202,7 +203,7 @@ footer a:focus-visible{outline-color:#fff}
     <a class="card tall" href="#polaroid" aria-label="Open the Polaroid Stack style"><canvas id="demo-p" width="540" height="960"></canvas></a>
     <div>
       <h2>Polaroid Stack</h2>
-      <p>Your photos drop onto a pile one by one, each in a white frame. Great for nights with friends and quieter moments.</p>
+      <p>Your photos drop onto a pile one by one, each in a white frame with your own note if you like. Great for nights with friends and quieter moments.</p>
       <p>Works best with 8 to 10 photos. Vertical, around 8 seconds.</p>
       <a class="btn" href="#polaroid">Create a stack</a>
     </div>
@@ -257,6 +258,9 @@ footer a:focus-visible{outline-color:#fff}
     <fieldset data-for="z"><legend>Format</legend>
       <div class="seg" id="format"><button data-f="wide">Horizontal 16:9</button><button data-f="tall">Vertical 9:16</button></div>
     </fieldset>
+    <fieldset data-for="p"><legend>Text on the polaroids</legend>
+      <p style="margin:0">Tap “Adjust” on a photo and write a short note. It appears in handwriting on the white frame.</p>
+    </fieldset>
     <fieldset data-for="g"><legend>Month names</legend>
       <div class="seg" id="months"><button data-l="de">German</button><button data-l="en">English</button><button data-l="">None</button></div>
     </fieldset>
@@ -305,6 +309,7 @@ footer a:focus-visible{outline-color:#fff}
   <h2 id="adjustTitle"></h2>
   <p id="adjustHint"></p>
   <canvas id="crop" tabindex="0" role="img" aria-label="Visible area, move it with the arrow keys"></canvas>
+  <label id="noteBox">Text on the polaroid<input id="note" maxlength="30" autocomplete="off" enterkeyhint="done" placeholder="e.g. beach day"></label>
   <div id="startBox"><label for="start">Video starts at <output id="startOut"></output></label><input type="range" id="start" min="0" step="0.1"></div>
   <button class="quiet" id="pos" style="margin:8px 0 0 -12px">Move the small picture</button>
   <div class="row"><button class="quiet" id="center" style="margin-left:-12px">Reset</button><button class="btn" id="adjustDone">Done</button></div>
@@ -335,7 +340,7 @@ const DE = {
  "Create a grid": "Raster erstellen",
  "Next: Polaroid Stack": "Weiter: Polaroid-Stapel",
  "Polaroid Stack": "Polaroid-Stapel",
- "Your photos drop onto a pile one by one, each in a white frame. Great for nights with friends and quieter moments.": "Deine Fotos fallen mit weißem Rahmen nacheinander auf einen Stapel. Gut für Abende mit Freunden und ruhigere Momente.",
+ "Your photos drop onto a pile one by one, each in a white frame with your own note if you like. Great for nights with friends and quieter moments.": "Deine Fotos fallen mit weißem Rahmen nacheinander auf einen Stapel, auf Wunsch mit deinem eigenen Text. Gut für Abende mit Freunden und ruhigere Momente.",
  "Works best with 8 to 10 photos. Vertical, around 8 seconds.": "Am besten mit 8 bis 10 Fotos, Hochformat, rund 8 Sekunden.",
  "Create a stack": "Stapel erstellen",
  "Next: Film Strip": "Weiter: Filmstreifen",
@@ -363,6 +368,10 @@ const DE = {
  "Add photos and videos": "Fotos und Videos hinzufügen",
  "Choose files or drop them here": "Auswählen oder hierher ziehen",
  "Undo": "Rückgängig",
+ "Text on the polaroid": "Text auf dem Polaroid",
+ "e.g. beach day": "z. B. Strandtag",
+ "Text on the polaroids": "Text auf den Polaroids",
+ "Tap “Adjust” on a photo and write a short note. It appears in handwriting on the white frame.": "Tippe bei einem Foto auf „Anpassen“ und schreib einen kurzen Text. Er erscheint in Handschrift auf dem weißen Rand.",
  "Remove all": "Alle entfernen",
  "Text in the video": "Text im Video",
  "Left": "Links",
@@ -495,12 +504,17 @@ function paintGrid(c, imgs, f, h, opt) {
   }
 }
 const DROP = 14;
+const NOTES = {en: ['road trip', 'so cold!', 'on the bus', 'city lights', 'beach day', 'opening night', 'my new bag', 'call me', 'sweet!'], de: ['Roadtrip', 'so kalt!', 'im Bus', 'Stadtlichter', 'Strandtag', 'Premiere', 'neue Tasche', 'ruf mich an', 'lecker!']};
+const loadNotes = () => document.fonts.load('700 34px Caveat', 'a' + photos.map(p => p.text).join(''));
 function paintPolaroid(c, imgs, f, h, opt) {
   imgs.forEach((img, i) => {
     const e = ease((f + DROP - i * h) / DROP); if (e <= 0) return;
     c.save(); c.translate(VW / 2 + ((i * .382 + .35) % 1 - .5) * 84, VH / 2 + ((i * .618 + .5) % 1 - .5) * 230 - (1 - e) * 620); c.rotate((rnd(i + 40) - .5) * .44 + (1 - e) * .5);
     c.fillStyle = '#0003'; c.fillRect(-112, -132, 236, 284); c.fillStyle = '#fff'; c.fillRect(-118, -140, 236, 284);
-    cover(c, img, -105, -127, 210, 222, opt.focus?.[i]); c.restore();
+    cover(c, img, -105, -127, 210, 222, opt.focus?.[i]);
+    const t = opt.texts?.[i]; let z = 34;                  // Text auf dem Rand, lange Texte werden kleiner
+    if (t) { c.fillStyle = '#19070f'; c.textAlign = 'center'; c.textBaseline = 'middle'; do c.font = `700 ${z}px Caveat,cursive`; while (c.measureText(t).width > 204 && --z > 12); c.fillText(t, 0, 119, 208); }
+    c.restore();
   });
 }
 function paintFilm(c, imgs, f, h, opt) {
@@ -615,7 +629,7 @@ const remember = () => { clearTimeout(timer); timer = setTimeout(async () => { c
   const write = fn => new Promise(ok => { try { const t = d.transaction('s', 'readwrite'); t.oncomplete = () => ok(true); t.onerror = t.onabort = () => ok(false); fn(t.objectStore('s')); } catch { ok(false); } });
   const now = [...photos];
   for (const p of now) if (!kept.has(p.uid) && await write(o => o.put(p.blob, 'file:' + p.uid))) kept.add(p.uid);
-  const items = now.filter(p => kept.has(p.uid)).map(p => ({uid: p.uid, spot: p.spot || null, focus: p.focus, start: p.start}));
+  const items = now.filter(p => kept.has(p.uid)).map(p => ({uid: p.uid, spot: p.spot || null, focus: p.focus, start: p.start, text: p.text}));
   if (!await write(o => o.put({holds: {...hold}, colors: {...colors}, grid: {...grid}, zoom: {...zoom}, items}, 'project'))) return;
   for (const u of [...kept]) if (!photos.some(p => p.uid === u) && await write(o => o.delete('file:' + u))) kept.delete(u); }, 300); };
 async function restore() { const d = await store; if (!d) return;
@@ -625,7 +639,7 @@ async function restore() { const d = await store; if (!d) return;
   Object.assign(hold, v.hold && {m: v.hold}, v.holdZ && {z: v.holdZ}, v.holds); Object.assign(colors, v.color && {m: v.color}, v.colors); Object.assign(zoom, v.zoom); Object.assign(grid, v.grid);
   const old = [];
   for (const [i, b] of (v.photos || []).entries()) try { old.push({...await load(b, b), spot: v.spots?.[i] || null}); } catch {}   // alte Fassung
-  for (const {uid, spot, focus = null, start = 0} of v.items || []) try { const b = await read('file:' + uid); kept.add(uid); if (b) old.push({...await load(b, b, start), uid, spot, focus}); } catch {}
+  for (const {uid, spot, focus = null, start = 0, text = ''} of v.items || []) try { const b = await read('file:' + uid); kept.add(uid); if (b) old.push({...await load(b, b, start), uid, spot, focus, text}); } catch {}
   photos = [...old, ...photos]; changed(false); }
 
 /* ---------- Fotos ---------- */
@@ -655,7 +669,7 @@ async function loadClip(file, start = 0) {
     v.muted = v.loop = v.playsInline = true; v.preload = 'auto';
     v.onloadedmetadata = () => { v.width = v.videoWidth; v.height = v.videoHeight; };
     v.src = URL.createObjectURL(file);
-    return {id: nextId++, uid: newId(), cv, blob: file, spot: null, focus: null, start, clip: {v, dur: c.dur}};
+    return {id: nextId++, uid: newId(), cv, blob: file, spot: null, focus: null, text: '', start, clip: {v, dur: c.dur}};
   } finally { c.input.dispose(); }
 }
 async function load(file, saved, start) {
@@ -665,7 +679,7 @@ async function load(file, saved, start) {
   if (!saved && Math.max(bmp.width, bmp.height) > 3200) {
     const big = shrink(bmp, 3200); blob = await new Promise(ok => big.toBlob(ok, 'image/jpeg', .92)) || file; big.width = 0;
   }
-  bmp.close(); return {id: nextId++, uid: newId(), cv, blob, spot: null, focus: null, start: 0};
+  bmp.close(); return {id: nextId++, uid: newId(), cv, blob, spot: null, focus: null, text: '', start: 0};
 }
 let queue = Promise.resolve();
 const add = input => { const files = [...input]; return queue = queue.then(async () => {
@@ -752,7 +766,7 @@ function show(cv, kind, f, sample) {
     once(i, () => paint(cv, imgs[i], bg));
   } else {
     const imgs = own ? photos.map(live) : mixed.slice(0, S.demo), k = f % S.frames(imgs.length, h);
-    once(k, () => paintStyle(cv, kind, imgs, k, h, bg, sample ? {months: lang} : {months: months(), focus: own && photos.map(p => p.focus)}));
+    once(k, () => paintStyle(cv, kind, imgs, k, h, bg, sample ? {months: lang, texts: NOTES[lang]} : {months: months(), focus: own && photos.map(p => p.focus), texts: own && photos.map(p => p.text)}));
   }
 }
 function tick(now) {
@@ -782,7 +796,7 @@ function fillAdjust() {
   const p = editing, can = canCrop(p), clip = p.clip;
   $('adjustTitle').textContent = clip ? T('Adjust video', 'Video anpassen') : T('Adjust photo', 'Foto anpassen');
   $('adjustHint').textContent = can ? T('Drag the bright frame to the most important part.', 'Zieh den hellen Rahmen dorthin, wo das Wichtigste zu sehen ist.') : clip ? T('Your video is fully visible in this style.', 'Hier ist dein Video ganz zu sehen.') : T('Your photo is fully visible in this style.', 'Hier ist dein Foto ganz zu sehen.');
-  $('crop').classList.toggle('can', can); $('startBox').hidden = !clip; $('pos').hidden = !isZ() || photos.indexOf(p) < 1;
+  $('crop').classList.toggle('can', can); $('noteBox').hidden = view !== 'p'; $('note').value = p.text; $('startBox').hidden = !clip; $('pos').hidden = !isZ() || photos.indexOf(p) < 1;
   if (clip) { $('start').max = Math.max(0, clip.dur - .3).toFixed(1); $('start').value = p.start; $('startOut').textContent = clock10(p.start); }
   drawCrop();
 }
@@ -811,9 +825,9 @@ async function encode(onProgress) {
     try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) { pick = {cfg, name}; break; } } catch {}
   }
   if (!pick) throw {code: 'nocodec'};
-  const list = [...photos], imgs = list.map(p => shrink(p.cv, Math.max(p.cv.width, p.cv.height) * fitTo(p.cv.width, p.cv.height, AREA[view]))), set = sceneSet(), kind = view, bg = colors[kind], h = hold[kind], opt = {months: months(), focus: list.map(p => p.focus)}, frames = length(list.length), {left, right} = zoom;
+  const list = [...photos], imgs = list.map(p => shrink(p.cv, Math.max(p.cv.width, p.cv.height) * fitTo(p.cv.width, p.cv.height, AREA[view]))), set = sceneSet(), kind = view, bg = colors[kind], h = hold[kind], opt = {months: months(), focus: list.map(p => p.focus), texts: list.map(p => p.text)}, frames = length(list.length), {left, right} = zoom;
   const big = {};   // nur die zwei gerade sichtbaren Fotos in voller Größe halten
-  await document.fonts.load(z ? '40px Outfit' : '800 15px Gabarito').catch(() => {});
+  await (kind === 'p' ? loadNotes() : document.fonts.load(z ? '40px Outfit' : '800 15px Gabarito')).catch(() => {});
   const target = new Mp4Muxer.ArrayBufferTarget();
   const mux = new Mp4Muxer.Muxer({target, video: {codec: pick.name, width: W, height: H, frameRate: FPS}, fastStart: 'in-memory'});
   let fail; const enc = new VideoEncoder({output: (c, m) => mux.addVideoChunk(c, m), error: e => fail = e});
@@ -958,9 +972,11 @@ $('clear').onclick = () => { trash = photos; photos = []; changed(); };
 $('undo').onclick = () => { photos = trash; trash = null; changed(); };
 $('start').oninput = e => { editing.start = +e.target.value; $('startOut').textContent = clock10(editing.start); still(editing); };
 $('center').onclick = () => { editing.focus = null; if (editing.clip && editing.start) { editing.start = 0; still(editing); } fillAdjust(); };
+$('note').oninput = e => { editing.text = e.target.value.trimStart(); };
+$('note').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('adjust').close(); } };
 $('adjustDone').onclick = () => $('adjust').close();
 $('adjust').onclick = e => { if (e.target === $('adjust')) $('adjust').close(); };
-$('adjust').onclose = () => { const p = editing; editing = null; if (!p) return;
+$('adjust').onclose = () => { const p = editing; editing = null; if (!p) return; p.text = p.text.trim(); if (p.text) loadNotes().then(redraw, () => {});
   clock = startOf(view, Math.max(0, photos.indexOf(p)), photos.length, hold[view]) / FPS * 1000; changed(); };
 $('pos').onclick = () => { const p = editing; $('adjust').close(); setPlay(false); editing = null; placing = p; changed(false); pv.focus({preventScroll: true}); pv.scrollIntoView({block: 'nearest'}); };
 let from = null;
@@ -1001,7 +1017,7 @@ const met = () => { try { return localStorage.getItem('begruesst'); } catch { re
 $('helloDone').onclick = () => $('hello').close();
 $('hello').onclose = () => { try { localStorage.setItem('begruesst', '1'); } catch {} };
 addEventListener('hashchange', route);
-route(); setPlay(playing); if (view === 'home' && !met()) { $('hello').showModal(); $('hello').scrollTop = 0; } Promise.all(['40px Outfit', '800 15px Gabarito'].map(f => document.fonts.load(f))).then(redraw, () => {}); queue = queue.then(restore); requestAnimationFrame(tick);
+route(); setPlay(playing); if (view === 'home' && !met()) { $('hello').showModal(); $('hello').scrollTop = 0; } Promise.all(['40px Outfit', '800 15px Gabarito', '700 34px Caveat'].map(f => document.fonts.load(f))).then(redraw, () => {}); queue = queue.then(restore); requestAnimationFrame(tick);
 }
 </script>
 </body>
