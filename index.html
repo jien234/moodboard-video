@@ -259,7 +259,7 @@ footer a:focus-visible{outline-color:#fff}
       <div class="seg" id="format"><button data-f="wide">Horizontal 16:9</button><button data-f="tall">Vertical 9:16</button></div>
     </fieldset>
     <fieldset data-for="p"><legend>Text on the polaroids</legend>
-      <p style="margin:0">Tap “Adjust” on a photo and write a short note. It appears in handwriting on the white frame.</p>
+      <p style="margin:0">Tap “Adjust” on a photo and write a short note. It appears on the white frame.</p>
     </fieldset>
     <fieldset data-for="g"><legend>Month names</legend>
       <div class="seg" id="months"><button data-l="de">German</button><button data-l="en">English</button><button data-l="">None</button></div>
@@ -267,6 +267,9 @@ footer a:focus-visible{outline-color:#fff}
     <fieldset data-for="mgpfs"><legend>Background</legend>
       <div id="colors"></div>
       <label class="own" style="margin-top:12px"><input type="color" id="color" value="#fcf003">Custom colour</label>
+    </fieldset>
+    <fieldset data-for="p"><legend>Font for the text</legend>
+      <div class="seg" id="fonts"><button data-font="hand" style="font-family:Caveat;font-weight:700;font-size:23px">Handwriting</button><button data-font="marker" style="font-family:'Permanent Marker'">Marker</button><button data-font="script" style="font-family:'Dancing Script';font-weight:700;font-size:20px">Script</button><button data-font="type" style="font-family:'Courier Prime';font-weight:700">Typewriter</button><button data-font="bold" style="font-weight:800">Bold</button></div>
     </fieldset>
     <fieldset><label for="speed">Speed: <output id="speedOut"></output></label>
       <input type="range" id="speed" min="2" max="30">
@@ -370,8 +373,14 @@ const DE = {
  "Undo": "Rückgängig",
  "Text on the polaroid": "Text auf dem Polaroid",
  "e.g. beach day": "z. B. Strandtag",
+ "Font for the text": "Schrift für den Text",
+ "Handwriting": "Handschrift",
+ "Marker": "Marker",
+ "Script": "Schnörkel",
+ "Typewriter": "Schreibmaschine",
+ "Bold": "Fett",
  "Text on the polaroids": "Text auf den Polaroids",
- "Tap “Adjust” on a photo and write a short note. It appears in handwriting on the white frame.": "Tippe bei einem Foto auf „Anpassen“ und schreib einen kurzen Text. Er erscheint in Handschrift auf dem weißen Rand.",
+ "Tap “Adjust” on a photo and write a short note. It appears on the white frame.": "Tippe bei einem Foto auf „Anpassen“ und schreib einen kurzen Text. Er erscheint auf dem weißen Rand.",
  "Remove all": "Alle entfernen",
  "Text in the video": "Text im Video",
  "Left": "Links",
@@ -505,15 +514,18 @@ function paintGrid(c, imgs, f, h, opt) {
 }
 const DROP = 14;
 const NOTES = {en: ['road trip', 'so cold!', 'on the bus', 'city lights', 'beach day', 'opening night', 'my new bag', 'call me', 'sweet!'], de: ['Roadtrip', 'so kalt!', 'im Bus', 'Stadtlichter', 'Strandtag', 'Premiere', 'neue Tasche', 'ruf mich an', 'lecker!']};
-const loadNotes = () => document.fonts.load('700 34px Caveat', 'a' + photos.map(p => p.text).join(''));
+/* Schriften für den Text: Stärke, Familie, größte Größe */
+const FONTS = {hand: [700, 'Caveat,cursive', 34], marker: [400, '"Permanent Marker",cursive', 24], script: [700, '"Dancing Script",cursive', 31], type: [700, '"Courier Prime",monospace', 22], bold: [800, 'Gabarito,sans-serif', 25]};
+const noteFont = (key, size) => { const [w, f, z] = FONTS[key] || FONTS.hand; return `${w} ${size || z}px ${f}`; };
+const loadNotes = () => document.fonts.load(noteFont(grid.font), 'a' + photos.map(p => p.text).join(''));
 function paintPolaroid(c, imgs, f, h, opt) {
   imgs.forEach((img, i) => {
     const e = ease((f + DROP - i * h) / DROP); if (e <= 0) return;
     c.save(); c.translate(VW / 2 + ((i * .382 + .35) % 1 - .5) * 84, VH / 2 + ((i * .618 + .5) % 1 - .5) * 230 - (1 - e) * 620); c.rotate((rnd(i + 40) - .5) * .44 + (1 - e) * .5);
     c.fillStyle = '#0003'; c.fillRect(-112, -132, 236, 284); c.fillStyle = '#fff'; c.fillRect(-118, -140, 236, 284);
     cover(c, img, -105, -127, 210, 222, opt.focus?.[i]);
-    const t = opt.texts?.[i]; let z = 34;                  // Text auf dem Rand, lange Texte werden kleiner
-    if (t) { c.fillStyle = '#19070f'; c.textAlign = 'center'; c.textBaseline = 'middle'; do c.font = `700 ${z}px Caveat,cursive`; while (c.measureText(t).width > 204 && --z > 12); c.fillText(t, 0, 119, 208); }
+    const t = opt.texts?.[i]; let z = (FONTS[opt.font] || FONTS.hand)[2] + 1;                  // Text auf dem Rand, lange Texte werden kleiner
+    if (t) { c.fillStyle = '#19070f'; c.textAlign = 'center'; c.textBaseline = 'middle'; do c.font = noteFont(opt.font, --z); while (c.measureText(t).width > 204 && z > 10); c.fillText(t, 0, 119, 208); }
     c.restore();
   });
 }
@@ -613,7 +625,7 @@ const samples = drawn(ART), scenes = drawn(SCENES).map(img => ({img})), mixed = 
 let photos = [], nextId = 1, trash = null, finished = null, busy = false;
 let view = 'home', placing = null;                       // view: home oder ein Schlüssel aus STYLES, placing: Foto, dessen Kachel verschoben wird
 const each = k => Object.fromEntries(Object.entries(STYLES).map(([i, s]) => [i, s[k]]));
-const hold = each('hold'), colors = each('color'), grid = {labels: null}, zoom = {left: 'my 2026', right: 'in pictures', format: 'wide'};
+const hold = each('hold'), colors = each('color'), grid = {labels: null, font: 'hand'}, zoom = {left: 'my 2026', right: 'in pictures', format: 'wide'};
 const months = () => grid.labels ?? lang;                 // null: wie die Sprache der Seite
 const isZ = () => view === 'z';
 const size = () => isZ() && zoom.format === 'wide' ? [1920, 1080] : [1080, 1920];
@@ -640,7 +652,7 @@ async function restore() { const d = await store; if (!d) return;
   const old = [];
   for (const [i, b] of (v.photos || []).entries()) try { old.push({...await load(b, b), spot: v.spots?.[i] || null}); } catch {}   // alte Fassung
   for (const {uid, spot, focus = null, start = 0, text = ''} of v.items || []) try { const b = await read('file:' + uid); kept.add(uid); if (b) old.push({...await load(b, b, start), uid, spot, focus, text}); } catch {}
-  photos = [...old, ...photos]; changed(false); }
+  photos = [...old, ...photos]; changed(false); loadNotes().then(redraw, () => {}); }
 
 /* ---------- Fotos ---------- */
 /* cv: kleine Fassung für Vorschau und Moodboard, blob: große Fassung (bis 3200 px) für den scharfen Zoom */
@@ -715,6 +727,7 @@ function changed(save = true) {
   $('undo').hidden = !trash; $('clear').hidden = !n;
   document.querySelectorAll('[data-for]').forEach(e => e.hidden = !e.dataset.for.includes(view));
   $('style').textContent = T(...S.name); $('reset').textContent = T('Reset', 'Zurücksetzen');
+  $('fonts').querySelectorAll('button').forEach(b => b.ariaPressed = String(b.dataset.font === grid.font));
   $('months').querySelectorAll('button').forEach(b => b.ariaPressed = String(b.dataset.l === months()));
   if (color) $('color').value = color; $('speed').min = S.min; $('speed').max = Math.max(h0, S.max * (!z && photos.some(p => p.clip) ? 3 : 1));   // mit Videos sind auch lange Abschnitte sinnvoll
   $('speed').value = h0;
@@ -766,7 +779,7 @@ function show(cv, kind, f, sample) {
     once(i, () => paint(cv, imgs[i], bg));
   } else {
     const imgs = own ? photos.map(live) : mixed.slice(0, S.demo), k = f % S.frames(imgs.length, h);
-    once(k, () => paintStyle(cv, kind, imgs, k, h, bg, sample ? {months: lang, texts: NOTES[lang]} : {months: months(), focus: own && photos.map(p => p.focus), texts: own && photos.map(p => p.text)}));
+    once(k, () => paintStyle(cv, kind, imgs, k, h, bg, sample ? {months: lang, texts: NOTES[lang]} : {months: months(), focus: own && photos.map(p => p.focus), texts: own && photos.map(p => p.text), font: grid.font}));
   }
 }
 function tick(now) {
@@ -825,7 +838,7 @@ async function encode(onProgress) {
     try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) { pick = {cfg, name}; break; } } catch {}
   }
   if (!pick) throw {code: 'nocodec'};
-  const list = [...photos], imgs = list.map(p => shrink(p.cv, Math.max(p.cv.width, p.cv.height) * fitTo(p.cv.width, p.cv.height, AREA[view]))), set = sceneSet(), kind = view, bg = colors[kind], h = hold[kind], opt = {months: months(), focus: list.map(p => p.focus), texts: list.map(p => p.text)}, frames = length(list.length), {left, right} = zoom;
+  const list = [...photos], imgs = list.map(p => shrink(p.cv, Math.max(p.cv.width, p.cv.height) * fitTo(p.cv.width, p.cv.height, AREA[view]))), set = sceneSet(), kind = view, bg = colors[kind], h = hold[kind], opt = {months: months(), focus: list.map(p => p.focus), texts: list.map(p => p.text), font: grid.font}, frames = length(list.length), {left, right} = zoom;
   const big = {};   // nur die zwei gerade sichtbaren Fotos in voller Größe halten
   await (kind === 'p' ? loadNotes() : document.fonts.load(z ? '40px Outfit' : '800 15px Gabarito')).catch(() => {});
   const target = new Mp4Muxer.ArrayBufferTarget();
@@ -950,6 +963,7 @@ $('reset').onclick = () => { hold[view] = STYLES[view].hold; colors[view] = STYL
 $('left').oninput = e => { zoom.left = e.target.value; changed(); };
 $('right').oninput = e => { zoom.right = e.target.value; changed(); };
 $('format').onclick = e => { const f = e.target.dataset.f; if (f) { zoom.format = f; changed(); } };
+$('fonts').onclick = e => { const f = e.target.dataset.font; if (f) { grid.font = f; changed(); loadNotes().then(redraw, () => {}); } };
 $('months').onclick = e => { const l = e.target.dataset.l; if (l !== undefined) { grid.labels = l; changed(); } };
 $('file').onchange = e => { add(e.target.files); e.target.value = ''; };
 $('play').onclick = () => setPlay(!playing);
